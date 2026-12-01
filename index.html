@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F6F8">
+<title>指令社区 · HanDeck</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          miBg: '#F5F6F8',
+          miCard: '#FFFFFF',
+          miBorder: '#EAECEF',
+          miMain: '#191B1F',
+          miSub: '#868C98',
+          miBlue: '#0D84FF',
+          miOrange: '#FF6900',
+          miGreen: '#00B578',
+        },
+        boxShadow: {
+          mi: '0 4px 20px rgba(0,0,0,.032)',
+        },
+      },
+    },
+  };
+</script>
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: #F5F6F8;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+      'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  }
+  .cmd-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .hide-scroll-x::-webkit-scrollbar { height: 0; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #DFE3E9; border-radius: 999px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  input:focus, textarea:focus, select:focus { outline: none; }
+  .toast-in { animation: toastIn .18s ease-out; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body class="bg-miBg text-miMain min-h-screen antialiased">
+
+<!-- ============ 顶栏 ============ -->
+<header class="sticky top-0 z-30 bg-miCard/95 border-b border-miBorder">
+  <div class="mx-auto max-w-6xl px-4">
+    <div class="h-14 flex items-center gap-3">
+      <div class="w-8 h-8 rounded-2xl bg-miBlue text-white flex items-center justify-center text-[15px] font-bold select-none">指</div>
+      <div class="min-w-0">
+        <h1 class="text-[15px] font-semibold leading-tight">指令社区</h1>
+        <p class="text-[11px] text-miSub leading-tight">HanDeck · 命令分享</p>
+      </div>
+
+      <div class="ml-auto flex items-center gap-2">
+        <button id="login-btn"
+          class="h-9 px-3.5 rounded-full bg-miMain text-white text-[13px] font-medium active:scale-95 transition duration-100 ease-out">
+          GitHub 登录
+        </button>
+        <div id="user-chip" class="hidden items-center gap-2 pl-1">
+          <img id="user-avatar" alt="" class="w-8 h-8 rounded-full border border-miBorder object-cover">
+          <span id="user-name" class="text-[13px] font-medium max-w-[110px] truncate"></span>
+          <button id="logout-btn"
+            class="h-8 px-3 rounded-full border border-miBorder text-[12px] text-miSub active:scale-95 transition duration-100 ease-out">
+            退出
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex items-center gap-2 pb-2 overflow-x-auto hide-scroll-x">
+      <button data-tab="feed"
+        class="tab-btn h-8 px-3.5 rounded-full text-[13px] font-medium bg-miBlue text-white whitespace-nowrap transition duration-100 ease-out">
+        指令广场
+      </button>
+      <button data-tab="mine"
+        class="tab-btn hidden h-8 px-3.5 rounded-full text-[13px] font-medium bg-miCard border border-miBorder text-miSub whitespace-nowrap transition duration-100 ease-out">
+        我的投稿
+      </button>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ 主体 ============ -->
+<main class="mx-auto max-w-6xl px-4 pt-3 pb-28">
+
+  <div id="banner" class="hidden mb-3"></div>
+
+  <!-- 广场 -->
+  <section id="view-feed">
+    <div class="flex items-center gap-2 mb-3 flex-wrap" id="filter-os"></div>
+    <div class="flex items-center gap-2 mb-3 flex-wrap" id="filter-env"></div>
+    <div class="flex items-center justify-between mb-3">
+      <p id="feed-count" class="text-[12px] text-miSub"></p>
+      <button id="refresh-btn"
+        class="h-8 px-3 rounded-full bg-miCard border border-miBorder text-[12px] text-miSub active:scale-95 transition duration-100 ease-out">
+        刷新
+      </button>
+    </div>
+    <div id="feed" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3"></div>
+  </section>
+
+  <!-- 我的投稿 -->
+  <section id="view-mine" class="hidden">
+    <div class="flex items-center justify-between mb-3">
+      <p class="text-[13px] text-miSub">自己的指令默认私有，上架后才会出现在广场</p>
+      <button id="new-btn"
+        class="h-9 px-4 rounded-full bg-miBlue text-white text-[13px] font-medium active:scale-95 transition duration-100 ease-out">
+        新建指令
+      </button>
+    </div>
+    <div id="mine" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3"></div>
+  </section>
+</main>
+
+<!-- ============ 底部固定提示 ============ -->
+<footer class="fixed bottom-0 left-0 right-0 z-20 bg-miCard/95 border-t border-miBorder">
+  <p class="mx-auto max-w-6xl px-4 py-2.5 text-[11px] leading-snug text-miSub text-center">
+    这里只是别人写的命令文本，导入后会真的在你电脑上执行，看懂了再用
+  </p>
+</footer>
+
+<!-- ============ 编辑弹层 ============ -->
+<div id="modal" class="hidden fixed inset-0 z-40 bg-miMain/40 flex items-end sm:items-center justify-center">
+  <div class="w-full sm:max-w-lg bg-miCard rounded-t-[22px] sm:rounded-[22px] max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-4 pt-4 pb-2">
+      <h2 id="modal-title" class="text-[15px] font-semibold">新建指令</h2>
+      <button id="modal-close"
+        class="w-8 h-8 rounded-full flex items-center justify-center text-miSub hover:bg-miBg active:scale-90 transition duration-100 ease-out">✕</button>
+    </div>
+
+    <form id="form" class="px-4 pb-4 space-y-3">
+      <div>
+        <label class="block text-[12px] text-miSub mb-1">指令名</label>
+        <input id="f-title" maxlength="80" placeholder="例如：一键清空回收站"
+          class="w-full h-11 px-3.5 rounded-2xl bg-miBg border border-miBorder text-[14px]">
+      </div>
+
+      <div>
+        <label class="block text-[12px] text-miSub mb-1">功能介绍</label>
+        <textarea id="f-desc" rows="3" maxlength="600" placeholder="说清楚它做什么、会改什么，别让人猜"
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-miBg border border-miBorder text-[14px] resize-none"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[12px] text-miSub mb-1">系统</label>
+          <select id="f-os" class="w-full h-11 px-3 rounded-2xl bg-miBg border border-miBorder text-[14px]">
+            <option value="windows">Windows</option>
+            <option value="linux">Linux</option>
+            <option value="mac">macOS</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[12px] text-miSub mb-1">执行环境</label>
+          <select id="f-env" class="w-full h-11 px-3 rounded-2xl bg-miBg border border-miBorder text-[14px]">
+            <option value="cmd">cmd</option>
+            <option value="powershell">PowerShell</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[12px] text-miSub mb-1">导入命令 / JSON 文本</label>
+        <textarea id="f-cmd" rows="6" spellcheck="false" placeholder="粘贴命令原文"
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-miBg border border-miBorder text-[13px] resize-y cmd-text"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-[12px] text-miSub mb-1">可见性</label>
+        <div class="flex gap-2">
+          <button type="button" data-vis="private"
+            class="vis-btn h-9 px-4 rounded-full border border-miBorder bg-miBg text-[13px]">私有</button>
+          <button type="button" data-vis="public"
+            class="vis-btn h-9 px-4 rounded-full border border-miBorder bg-miCard text-miSub text-[13px]">公开</button>
+        </div>
+      </div>
+
+      <p id="form-error" class="hidden text-[12px] text-red-500"></p>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="modal-cancel"
+          class="flex-1 h-11 rounded-2xl border border-miBorder text-[14px] text-miSub active:scale-[0.98] transition duration-100 ease-out">
+          取消
+        </button>
+        <button type="submit" id="save-btn"
+          class="flex-1 h-11 rounded-2xl bg-miBlue text-white text-[14px] font-medium active:scale-[0.98] transition duration-100 ease-out">
+          保存
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ Toast ============ -->
+<div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-16 z-50 max-w-[90vw]">
+  <div class="toast-in px-4 py-2 rounded-full bg-miMain text-white text-[13px] shadow-mi whitespace-nowrap">
+    <span id="toast-text"></span>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   配置：这三行改成你自己的值，其余不用动
+   ============================================================ */
+const CONFIG = {
+  SUPABASE_URL: 'https://YOUR-PROJECT-REF.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_cqKBYvB8kTj9holyZEHRyw__1j1w0wW',
+  REPORT_EMAIL: 'your-email@example.com',
+};
+
+/* ============================================================ */
+
+const OS_LABEL = { windows: 'Windows', linux: 'Linux', mac: 'macOS' };
+const ENV_LABEL = { cmd: 'cmd', powershell: 'PowerShell' };
+
+const state = {
+  user: null,
+  tab: 'feed',
+  os: 'all',
+  env: 'all',
+  feed: [],
+  mine: [],
+  feedLoaded: false,
+  mineLoaded: false,
+  editingId: null,
+  visibility: 'private',
+  busy: false,
+};
+
+let sb = null;
+let pendingDelete = null;
+let pendingDeleteTimer = null;
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
+/* ---------- 基础反馈 ---------- */
+
+let crashed = false;
+function onCrash() {
+  if (crashed) return;
+  crashed = true;
+  try { banner('页面出了点问题，刷新一次再试。', 'error'); } catch (e) {}
+}
+window.addEventListener('error', onCrash);
+window.addEventListener('unhandledrejection', onCrash);
+
+let toastTimer = null;
+function toast(msg) {
+  const box = $('#toast');
+  $('#toast-text').textContent = msg;
+  box.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.add('hidden'), 2200);
+}
+
+function banner(msg, tone) {
+  const el = $('#banner');
+  if (!msg) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+  const color = tone === 'error'
+    ? 'bg-[#FDEDED] text-red-600 border-red-100'
+    : 'bg-[#E8F3FF] text-miBlue border-[#D6E8FF]';
+  el.className = 'mb-3';
+  el.innerHTML = '<div class="px-3.5 py-2.5 rounded-2xl border text-[12px] leading-relaxed ' + color + '">' + esc(msg) + '</div>';
+}
+
+function describeError(err) {
+  const raw = (err && (err.message || err.error_description || err.details || err.hint)) || '';
+  if (/JWT|token|expired|not authenticated/i.test(raw)) return '登录状态已过期，重新登录一次再试。';
+  if (/row-level security|permission denied|violates row-level/i.test(raw)) return '这条内容不属于当前账号，改不动。';
+  if (/duplicate key|already exists/i.test(raw)) return '已经有一样的记录了。';
+  if (/Failed to fetch|NetworkError|fetch|load failed/i.test(raw)) return '现在读不到数据，请检查网络或稍后再试。';
+  return '现在读不到数据，请检查网络或稍后再试。';
+}
+
+/* ---------- 配置检查 ---------- */
+
+function isConfigured() {
+  const url = (CONFIG.SUPABASE_URL || '').trim();
+  if (!url || /your-project|YOUR-PROJECT|example\.com/i.test(url)) return false;
+  return /^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/i.test(url)
+    && (CONFIG.SUPABASE_ANON_KEY || '').length > 20;
+}
+
+/* ---------- 启动 ---------- */
+
+async function init() {
+  renderFilters();
+
+  if (!isConfigured()) {
+    banner('站点还没接上数据库：打开 index.html，把顶部 CONFIG 里的 SUPABASE_URL 填成你的项目地址（形如 https://xxxx.supabase.co），再刷新页面。', 'error');
+    $('#feed').innerHTML = emptyBlock('数据库地址还没配好，暂时看不到指令');
+    $('#login-btn').disabled = true;
+    $('#login-btn').classList.add('opacity-45');
+    return;
+  }
+
+  try {
+    sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+  } catch (e) {
+    banner('前端没能连上数据库，刷新一次页面再试。', 'error');
+    $('#feed').innerHTML = emptyBlock('暂时打不开数据');
+    return;
+  }
+
+  // OAuth 回来时地址栏会带一串参数，清掉免得被收藏
+  if (location.hash && location.hash.includes('access_token')) {
+    setTimeout(() => history.replaceState(null, '', location.pathname + location.search), 300);
+  }
+
+  sb.auth.onAuthStateChange((_event, session) => {
+    const next = session ? session.user : null;
+    if ((next && next.id) === (state.user && state.user.id)) return;
+    state.user = next;
+    applyAuthUI();
+    if (state.tab === 'mine') loadMine();
+  });
+
+  try {
+    const { data } = await sb.auth.getSession();
+    state.user = data && data.session ? data.session.user : null;
+  } catch (e) {
+    state.user = null;
+  }
+  applyAuthUI();
+  loadFeed();
+}
+
+/* ---------- 登录态 ---------- */
+
+function displayName(u) {
+  const m = (u && u.user_metadata) || {};
+  return m.user_name || m.preferred_username || m.name || (u && u.email ? u.email.split('@')[0] : '') || 'GitHub 用户';
+}
+
+function applyAuthUI() {
+  const chip = $('#user-chip');
+  const btn = $('#login-btn');
+
+  if (state.user) {
+    btn.classList.add('hidden');
+    chip.style.display = 'flex';
+    $('#user-avatar').src = (state.user.user_metadata && state.user.user_metadata.avatar_url) || '';
+    $('#user-name').textContent = displayName(state.user);
+  } else {
+    btn.classList.remove('hidden');
+    btn.disabled = false;
+    chip.style.display = 'none';
+    state.mine = [];
+    state.mineLoaded = false;
+    if (state.tab === 'mine') state.tab = 'feed';
+  }
+  paintTabs();
+  if (state.tab === 'feed') {
+    $('#view-feed').classList.remove('hidden');
+    $('#view-mine').classList.add('hidden');
+  }
+}
+
+async function login() {
+  if (!sb) return;
+  const btn = $('#login-btn');
+  btn.disabled = true;
+  btn.textContent = '正在跳转…';
+  try {
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: 'github',
+      options: { redirectTo: location.origin + location.pathname },
+    });
+    if (error) throw error;
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = 'GitHub 登录';
+    banner('GitHub 登录没跳过去，稍后再点一次。', 'error');
+  }
+}
+
+async function logout() {
+  try {
+    await sb.auth.signOut();
+  } catch (e) {
+    // 忽略：本地状态照样清掉
+  }
+  state.user = null;
+  applyAuthUI();
+  toast('已退出登录');
+}
+
+/* ---------- Tab ---------- */
+
+function paintTabs() {
+  $$('.tab-btn').forEach((b) => {
+    const active = b.dataset.tab === state.tab;
+    const mineHidden = b.dataset.tab === 'mine' && !state.user;
+    b.classList.toggle('bg-miBlue', active);
+    b.classList.toggle('text-white', active);
+    b.classList.toggle('bg-miCard', !active);
+    b.classList.toggle('border', !active);
+    b.classList.toggle('border-miBorder', !active);
+    b.classList.toggle('text-miSub', !active);
+    b.classList.toggle('hidden', mineHidden);
+  });
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  paintTabs();
+  $('#view-feed').classList.toggle('hidden', tab !== 'feed');
+  $('#view-mine').classList.toggle('hidden', tab !== 'mine');
+  if (tab === 'mine') loadMine();
+}
+
+/* ---------- 筛选 ---------- */
+
+function chips(items, current, key) {
+  return items.map((it) => {
+    const active = it.value === current;
+    return '<button data-filter="' + key + '" data-value="' + esc(it.value) + '" class="h-8 px-3.5 rounded-full text-[12px] whitespace-nowrap transition duration-100 ease-out active:scale-95 '
+      + (active ? 'bg-miBlue text-white' : 'bg-miCard border border-miBorder text-miSub') + '">'
+      + esc(it.label) + '</button>';
+  }).join('');
+}
+
+function renderFilters() {
+  $('#filter-os').innerHTML = chips([
+    { value: 'all', label: '全部系统' },
+    { value: 'windows', label: 'Windows' },
+    { value: 'linux', label: 'Linux' },
+    { value: 'mac', label: 'macOS' },
+  ], state.os, 'os');
+
+  $('#filter-env').innerHTML = chips([
+    { value: 'all', label: '全部环境' },
+    { value: 'cmd', label: 'cmd' },
+    { value: 'powershell', label: 'PowerShell' },
+  ], state.env, 'env');
+}
+
+/* ---------- 数据 ---------- */
+
+const FIELDS = 'id,owner_id,author_name,title,description,env,os,command_json,visibility,created_at';
+
+async function loadFeed() {
+  if (!sb) return;
+  if (!state.feedLoaded) $('#feed').innerHTML = loadingBlock();
+  try {
+    let q = sb.from('commands').select(FIELDS).eq('visibility', 'public').order('created_at', { ascending: false }).limit(200);
+    if (state.os !== 'all') q = q.eq('os', state.os);
+    if (state.env !== 'all') q = q.eq('env', state.env);
+    const { data, error } = await q;
+    if (error) throw error;
+    state.feed = data || [];
+    state.feedLoaded = true;
+    banner('');
+    renderFeed();
+  } catch (e) {
+    state.feedLoaded = true;
+    $('#feed').innerHTML = emptyBlock('现在读不到数据，请检查网络或稍后再试');
+    $('#feed-count').textContent = '';
+    banner(describeError(e), 'error');
+  }
+}
+
+async function loadMine() {
+  if (!sb || !state.user) return;
+  if (!state.mineLoaded) $('#mine').innerHTML = loadingBlock();
+  try {
+    const { data, error } = await sb.from('commands').select(FIELDS)
+      .eq('owner_id', state.user.id)
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    state.mine = data || [];
+    state.mineLoaded = true;
+    banner('');
+    renderMine();
+  } catch (e) {
+    state.mineLoaded = true;
+    $('#mine').innerHTML = emptyBlock('现在读不到你的投稿，请检查网络或稍后再试');
+    banner(describeError(e), 'error');
+  }
+}
+
+/* ---------- 渲染 ---------- */
+
+function loadingBlock() {
+  return '<div class="col-span-full py-16 text-center text-[13px] text-miSub">正在读取…</div>';
+}
+
+function emptyBlock(text, hint) {
+  return '<div class="col-span-full bg-miCard border border-miBorder rounded-[22px] px-4 py-12 text-center">'
+    + '<p class="text-[13px] text-miSub">' + esc(text) + '</p>'
+    + (hint ? '<p class="text-[12px] text-miSub/70 mt-1">' + esc(hint) + '</p>' : '')
+    + '</div>';
+}
+
+function tag(text, tone) {
+  const map = {
+    blue: 'bg-[#E8F3FF] text-miBlue',
+    orange: 'bg-[#FFF3E6] text-miOrange',
+    grey: 'bg-[#F1F2F5] text-miSub',
+    green: 'bg-[#E5F7F3] text-miGreen',
+  };
+  return '<span class="px-2 py-0.5 rounded-full text-[11px] ' + (map[tone] || map.grey) + '">' + esc(text) + '</span>';
+}
+
+function codeBlock(text) {
+  return '<pre class="cmd-text text-[12px] leading-relaxed bg-miBg border border-miBorder rounded-2xl px-3 py-2.5 max-h-[168px] overflow-auto text-miMain">'
+    + esc(text) + '</pre>';
+}
+
+function metaLine(c) {
+  const who = c.author_name || '匿名';
+  const day = c.created_at ? new Date(c.created_at).toLocaleDateString('zh-CN') : '';
+  return '<div class="flex items-center gap-1.5 text-[11px] text-miSub min-w-0">'
+    + '<span class="w-1.5 h-1.5 rounded-full bg-miBorder shrink-0"></span>'
+    + '<span class="truncate">' + esc(who) + '</span>'
+    + (day ? '<span class="text-miSub/60">·</span><span class="shrink-0">' + esc(day) + '</span>' : '')
+    + '</div>';
+}
+
+function feedCard(c) {
+  return '<article class="bg-miCard border border-miBorder rounded-[22px] shadow-mi p-4 flex flex-col gap-2.5">'
+    + '<div class="flex items-start justify-between gap-2">'
+    + '<h3 class="text-[15px] font-semibold leading-snug break-words">' + esc(c.title) + '</h3>'
+    + '</div>'
+    + '<p class="text-[13px] text-miSub leading-relaxed whitespace-pre-wrap break-words">' + esc(c.description) + '</p>'
+    + '<div class="flex flex-wrap gap-1.5">' + tag(OS_LABEL[c.os] || c.os) + tag(ENV_LABEL[c.env] || c.env, 'orange') + '</div>'
+    + codeBlock(c.command_json)
+    + '<div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">'
+    + metaLine(c)
+    + '<div class="flex items-center gap-2 shrink-0">'
+    + '<button data-act="report" data-id="' + esc(c.id) + '" class="h-8 px-3 rounded-full border border-miBorder text-[12px] text-miSub active:scale-95 transition duration-100 ease-out">举报</button>'
+    + '<button data-act="copy" data-id="' + esc(c.id) + '" class="h-8 px-3.5 rounded-full bg-miBlue text-white text-[12px] font-medium active:scale-95 transition duration-100 ease-out">一键复制</button>'
+    + '</div>'
+    + '</div>'
+    + '</article>';
+}
+
+function mineCard(c) {
+  const live = c.visibility === 'public';
+  return '<article class="bg-miCard border border-miBorder rounded-[22px] shadow-mi p-4 flex flex-col gap-2.5">'
+    + '<div class="flex items-start justify-between gap-2">'
+    + '<h3 class="text-[15px] font-semibold leading-snug break-words">' + esc(c.title) + '</h3>'
+    + (live ? tag('已上架', 'green') : tag('私有', 'grey'))
+    + '</div>'
+    + '<p class="text-[13px] text-miSub leading-relaxed whitespace-pre-wrap break-words">' + esc(c.description) + '</p>'
+    + '<div class="flex flex-wrap gap-1.5">' + tag(OS_LABEL[c.os] || c.os) + tag(ENV_LABEL[c.env] || c.env, 'orange') + '</div>'
+    + codeBlock(c.command_json)
+    + '<div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">'
+    + metaLine(c)
+    + '<div class="flex items-center gap-2 shrink-0">'
+    + '<button data-act="edit" data-id="' + esc(c.id) + '" class="h-8 px-3 rounded-full border border-miBorder text-[12px] text-miSub active:scale-95 transition duration-100 ease-out">编辑</button>'
+    + '<button data-act="toggle" data-id="' + esc(c.id) + '" class="h-8 px-3 rounded-full text-[12px] font-medium active:scale-95 transition duration-100 ease-out '
+    + (live ? 'bg-[#F1F2F5] text-miSub' : 'bg-miGreen text-white') + '">' + (live ? '撤下' : '一键上架') + '</button>'
+    + '<button data-act="del" data-id="' + esc(c.id) + '" class="h-8 px-3 rounded-full border border-red-100 bg-[#FDEDED] text-[12px] text-red-500 active:scale-95 transition duration-100 ease-out">删除</button>'
+    + '</div>'
+    + '</div>'
+    + '</article>';
+}
+
+function renderFeed() {
+  const list = state.feed;
+  $('#feed-count').textContent = list.length ? '共 ' + list.length + ' 条公开指令' : '';
+  $('#feed').innerHTML = list.length
+    ? list.map(feedCard).join('')
+    : emptyBlock('这个筛选下还没有指令', '换个系统或执行环境看看，或者登录后投稿一条');
+}
+
+function renderMine() {
+  const list = state.mine;
+  $('#mine').innerHTML = list.length
+    ? list.map(mineCard).join('')
+    : emptyBlock('还没有投稿', '点右上角「新建指令」写第一条');
+}
+
+/* ---------- 卡片动作 ---------- */
+
+function findCommand(id) {
+  return state.feed.find((c) => c.id === id) || state.mine.find((c) => c.id === id) || null;
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e2) {
+      return false;
+    }
+  }
+}
+
+function report(c) {
+  const subject = '【指令社区】举报：' + c.title;
+  const body = '指令 ID：' + c.id + '\n'
+    + '指令名称：' + c.title + '\n'
+    + '投稿人：' + (c.author_name || '未知') + '\n'
+    + '系统 / 环境：' + (c.os || '') + ' / ' + (c.env || '') + '\n\n'
+    + '举报原因：\n';
+  location.href = 'mailto:' + CONFIG.REPORT_EMAIL
+    + '?subject=' + encodeURIComponent(subject)
+    + '&body=' + encodeURIComponent(body);
+}
+
+async function toggleVisibility(c, btn) {
+  const next = c.visibility === 'public' ? 'private' : 'public';
+  btn.disabled = true;
+  try {
+    const { error } = await sb.from('commands')
+      .update({ visibility: next })
+      .eq('id', c.id)
+      .eq('owner_id', state.user.id);
+    if (error) throw error;
+    c.visibility = next;
+    renderMine();
+    toast(next === 'public' ? '已上架到广场' : '已撤下');
+    state.feedLoaded = false;
+    if (state.tab === 'feed') loadFeed();
+  } catch (e) {
+    btn.disabled = false;
+    banner(describeError(e), 'error');
+  }
+}
+
+function armDelete(c, btn) {
+  if (pendingDelete === c.id) {
+    clearTimeout(pendingDeleteTimer);
+    pendingDelete = null;
+    doDelete(c);
+    return;
+  }
+  pendingDelete = c.id;
+  btn.textContent = '再点一次删除';
+  clearTimeout(pendingDeleteTimer);
+  pendingDeleteTimer = setTimeout(() => {
+    pendingDelete = null;
+    if (document.body.contains(btn)) btn.textContent = '删除';
+  }, 3000);
+}
+
+async function doDelete(c) {
+  try {
+    const { error } = await sb.from('commands').delete().eq('id', c.id).eq('owner_id', state.user.id);
+    if (error) throw error;
+    state.mine = state.mine.filter((x) => x.id !== c.id);
+    renderMine();
+    toast('已删除');
+    state.feedLoaded = false;
+    if (state.tab === 'feed') loadFeed();
+  } catch (e) {
+    banner(describeError(e), 'error');
+  }
+}
+
+/* ---------- 编辑弹层 ---------- */
+
+function setVisibility(v) {
+  state.visibility = v;
+  $$('.vis-btn').forEach((b) => {
+    const active = b.dataset.vis === v;
+    b.className = 'vis-btn h-9 px-4 rounded-full border text-[13px] transition duration-100 ease-out active:scale-95 '
+      + (active ? 'bg-miBlue text-white border-miBlue' : 'bg-miCard text-miSub border-miBorder');
+  });
+}
+
+function openEditor(cmd) {
+  state.editingId = cmd ? cmd.id : null;
+  $('#modal-title').textContent = cmd ? '编辑指令' : '新建指令';
+  $('#f-title').value = cmd ? cmd.title : '';
+  $('#f-desc').value = cmd ? cmd.description : '';
+  $('#f-os').value = cmd ? cmd.os : 'windows';
+  $('#f-env').value = cmd ? cmd.env : 'powershell';
+  $('#f-cmd').value = cmd ? cmd.command_json : '';
+  setVisibility(cmd ? cmd.visibility : 'private');
+  $('#form-error').classList.add('hidden');
+  $('#modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => $('#f-title').focus(), 50);
+}
+
+function closeEditor() {
+  $('#modal').classList.add('hidden');
+  document.body.style.overflow = '';
+  state.editingId = null;
+}
+
+function formFail(msg) {
+  const el = $('#form-error');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+async function saveCommand(ev) {
+  ev.preventDefault();
+  if (!sb || !state.user) return;
+
+  const title = $('#f-title').value.trim();
+  const description = $('#f-desc').value.trim();
+  const command = $('#f-cmd').value.trim();
+  const os = $('#f-os').value;
+  const env = $('#f-env').value;
+
+  if (!title) return formFail('指令名不能空着');
+  if (!description) return formFail('功能介绍不能空着，写清楚它做什么');
+  if (!command) return formFail('命令内容不能空着');
+
+  const btn = $('#save-btn');
+  btn.disabled = true;
+  btn.textContent = '正在保存…';
+
+  const payload = {
+    title,
+    description,
+    env,
+    os,
+    command_json: command,
+    visibility: state.visibility,
+    author_name: displayName(state.user),
+  };
+
+  try {
+    if (state.editingId) {
+      const { error } = await sb.from('commands').update(payload)
+        .eq('id', state.editingId).eq('owner_id', state.user.id);
+      if (error) throw error;
+    } else {
+      const { error } = await sb.from('commands').insert(payload);
+      if (error) throw error;
+    }
+    closeEditor();
+    toast(state.editingId ? '已保存' : '已创建');
+    state.mineLoaded = false;
+    state.feedLoaded = false;
+    await loadMine();
+    if (state.tab === 'mine') renderMine();
+    loadFeed();
+  } catch (e) {
+    formFail(describeError(e));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '保存';
+  }
+}
+
+/* ---------- 事件 ---------- */
+
+function bind() {
+  $('#login-btn').addEventListener('click', login);
+  $('#logout-btn').addEventListener('click', logout);
+  $('#refresh-btn').addEventListener('click', () => {
+    state.feedLoaded = false;
+    loadFeed();
+    toast('已刷新');
+  });
+  $('#new-btn').addEventListener('click', () => openEditor(null));
+  $('#modal-close').addEventListener('click', closeEditor);
+  $('#modal-cancel').addEventListener('click', closeEditor);
+  $('#form').addEventListener('submit', saveCommand);
+
+  $('#modal').addEventListener('click', (e) => {
+    if (e.target === $('#modal')) closeEditor();
+  });
+
+  $$('.vis-btn').forEach((b) => b.addEventListener('click', () => setVisibility(b.dataset.vis)));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('#modal').classList.contains('hidden')) closeEditor();
+  });
+
+  document.querySelectorAll('.tab-btn').forEach((b) => {
+    b.addEventListener('click', () => switchTab(b.dataset.tab));
+  });
+
+  document.addEventListener('click', (e) => {
+    const f = e.target.closest('[data-filter]');
+    if (f) {
+      state[f.dataset.filter] = f.dataset.value;
+      renderFilters();
+      state.feedLoaded = false;
+      loadFeed();
+      return;
+    }
+
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const c = findCommand(b.dataset.id);
+    if (!c) return;
+
+    switch (b.dataset.act) {
+      case 'copy':
+        copyText(c.command_json).then((ok) => toast(ok ? '命令已复制' : '复制没成功，长按代码块手动复制'));
+        break;
+      case 'report':
+        report(c);
+        break;
+      case 'edit':
+        openEditor(c);
+        break;
+      case 'toggle':
+        toggleVisibility(c, b);
+        break;
+      case 'del':
+        armDelete(c, b);
+        break;
+      default:
+        break;
+    }
+  });
+}
+
+/* ---------- 走起 ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  bind();
+  init();
+});
+</script>
+</body>
+</html>

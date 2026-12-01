@@ -1,0 +1,41 @@
+name: Supabase keep-alive
+
+# Supabase 免费版项目连续 7 天没有请求会进入休眠，站点会打不开。
+# 这个任务每 3 天匿名读一次 commands 表，保持项目活跃。
+
+on:
+  schedule:
+    - cron: '0 0 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 读取一行 commands
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_ANON_KEY}" ]; then
+            echo "缺少 SUPABASE_URL / SUPABASE_ANON_KEY：请到仓库 Settings → Secrets and variables → Actions 里补上"
+            exit 1
+          fi
+
+          url="${SUPABASE_URL%/}/rest/v1/commands?select=id&limit=1"
+          code=$(curl -sS -o /tmp/keep_alive_body.txt -w '%{http_code}' \
+            --max-time 20 \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            "${url}")
+
+          echo "HTTP ${code}"
+          cat /tmp/keep_alive_body.txt 2>/dev/null || true
+          echo
+
+          if [ "${code}" != "200" ]; then
+            echo "请求没成功，检查 SUPABASE_URL 与 anon key 是否匹配"
+            exit 1
+          fi
