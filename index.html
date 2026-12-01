@@ -1377,9 +1377,14 @@ async function init() {
   }
 
   try {
+    // PKCE：回调地址里只带一个一次性 code，token 不会挂在 URL 上
+    const clientOpts = DEMO ? undefined : {
+      auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true },
+    };
     sb = window.supabase.createClient(
       DEMO ? 'https://demo.supabase.co' : CONFIG.SUPABASE_URL,
-      DEMO ? 'demo-anon-key' : CONFIG.SUPABASE_ANON_KEY
+      DEMO ? 'demo-anon-key' : CONFIG.SUPABASE_ANON_KEY,
+      clientOpts
     );
   } catch (e) {
     banner('前端没能连上数据库，刷新一次页面再试。', 'error');
@@ -1389,8 +1394,14 @@ async function init() {
 
   if (DEMO) banner(DEMO_TIP);
 
-  if (location.hash && location.hash.includes('access_token')) {
-    setTimeout(() => history.replaceState(null, '', location.pathname + location.search), 300);
+  // 登录回来以后把 code / error 这些参数从地址栏抹掉
+  if (location.hash.includes('access_token') || /[?&](code|state|error|error_description|error_code)=/.test(location.search)) {
+    setTimeout(() => {
+      const q = new URLSearchParams(location.search);
+      ['code', 'state', 'error', 'error_description', 'error_code'].forEach((k) => q.delete(k));
+      const qs = q.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    }, 500);
   }
 
   sb.auth.onAuthStateChange((_event, session) => {

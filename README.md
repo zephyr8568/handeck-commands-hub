@@ -60,16 +60,29 @@ anon key 是公开密钥，写在静态页里是设计如此；真正的权限�
   - Homepage URL：你的站点地址
   - Authorization callback URL：`https://<你的项目 ref>.supabase.co/auth/v1/callback`
 - Client ID / Client secret 填进 Supabase 控制台 → Authentication → Providers → GitHub，并启用。
-- Authentication → URL Configuration 里把站点地址加进 Redirect URLs。
+
+**回调地址两处都要配，缺一处就会跳回 `http://localhost:3000/#access_token=...`（那是 Site URL 的出厂默认值，本机没人监听，于是 ERR_CONNECTION_REFUSED）：**
+
+Supabase 控制台 → Authentication → **URL Configuration**：
+
+- **Site URL** 填线上地址，例如 `https://zephyr8568.github.io/handeck-commands-hub/`
+- **Redirect URLs** 把每个会用到的地址都加上（支持 `*` 通配）：
+  - `https://zephyr8568.github.io/handeck-commands-hub/**`
+  - `http://127.0.0.1:8124/**`（本地起静态服务调试用）
+  - `http://localhost:8124/**`
+
+页面用 `location.origin + location.pathname` 作为 `redirect_to`，所以上面两条本地地址要和实际访问的写法一致（`127.0.0.1` 与 `localhost` 算两个来源）。没在白名单里时 Supabase 不报错，直接把你甩回 Site URL，看起来就像「登录后就没了」。
 
 client secret 只填在 Supabase 后台，不要提交到仓库。
 
 ### 4. 开 Pages + 定时保活
 
-- Settings → Pages → Source 选 `main` 分支 `/ (root)`。
-- Settings → Secrets and variables → Actions 新增两个 secret：`SUPABASE_URL`、`SUPABASE_ANON_KEY`。
+- Settings → Pages → Source 选 `main` 分支 `/ (root)`。这一步要仓库管理员，协作者改不了。
+- Settings → Secrets and variables → Actions 可以加 `SUPABASE_URL`、`SUPABASE_ANON_KEY` 覆盖保活任务里的默认值（默认值已内置，不加也能跑）。
 
 `.github/workflows/keep-alive.yml` 每 3 天匿名读一次 `commands` 表，避免免费版项目 7 天无请求休眠。
+
+开完 Pages，站点地址是 `https://<用户名>.github.io/<仓库名>/`，手机流量也能直接打开——数据与登录都走公网 Supabase，不依赖本机网络。唯一要本机配合的是卡片上的「一键导入」：它 POST 到 `http://127.0.0.1:5202`，指向的是**打开网页那台设备**，所以外网（或手机）点导入必然连不上，只有电脑上打开浏览器时才有效。
 
 ## 文件
 
