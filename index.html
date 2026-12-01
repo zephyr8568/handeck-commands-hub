@@ -359,6 +359,47 @@ img { display: block; }
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .cmd-by { margin: 3px 0 0; font-size: 11.5px; color: var(--text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.like-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 26px; padding: 0 9px;
+  margin-left: auto;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-mute);
+  font-size: 11.5px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  transition: color .13s ease, border-color .13s ease, background-color .13s ease;
+}
+.like-btn svg { width: 13px; height: 13px; }
+.like-btn:hover { border-color: #F5D2D2; color: var(--red); }
+.like-btn.is-on { background: var(--red-soft); border-color: #F5D2D2; color: var(--red); }
+.like-btn.is-on svg { fill: currentColor; }
+.like-btn:disabled { opacity: .6; cursor: default; }
+.like-btn.is-big { height: 32px; padding: 0 13px; font-size: 13px; }
+.like-btn.is-big svg { width: 15px; height: 15px; }
+.detail-foot .like-btn { margin-left: 0; margin-right: auto; }
+
+.comment-list { display: flex; flex-direction: column; gap: 8px; max-height: 34vh; overflow-y: auto; }
+.comment-item {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+.comment-top { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--text-mute); }
+.comment-top b { font-weight: 600; font-size: 12px; color: var(--text-sub); }
+.comment-top .comment-del { margin-left: auto; font-size: 11.5px; color: var(--text-mute); }
+.comment-top .comment-del:hover { color: var(--red); }
+.comment-body { font-size: 13px; line-height: 1.6; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-empty { margin: 0; font-size: 12.5px; color: var(--text-mute); padding: 4px 2px; }
+.comment-form { display: flex; flex-direction: column; gap: 7px; }
+.comment-form textarea { min-height: 64px; }
+.comment-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.comment-login { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--text-mute); }
+.comment-login svg { width: 13px; height: 13px; }
 .cmd-desc {
   margin: 0;
   font-size: 12.5px; line-height: 1.55; color: var(--text-sub);
@@ -867,6 +908,7 @@ img { display: block; }
               <div class="sort-pills">
                 <button type="button" data-sort="new" class="sort-btn is-active">最新</button>
                 <button type="button" data-sort="hot" class="sort-btn">热门</button>
+                <button type="button" data-sort="like" class="sort-btn">最多赞</button>
               </div>
             </div>
             <span id="feed-count" class="result-count"></span>
@@ -1210,6 +1252,8 @@ const state = {
   feedLoaded: false,
   mineLoaded: false,
   adminLoaded: false,
+  liked: new Set(),
+  comments: {},
   editingId: null,
   visibility: 'private',
   formTags: [],
@@ -1233,6 +1277,14 @@ const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => (
 function ic(name, size, cls) {
   if (typeof window.hdIcon === 'function') return window.hdIcon(name, size || 16, cls || '');
   return '';
+}
+
+// 编辑器那套图标库里没有评论气泡，这一个只在本页用，别往公共图标表里加
+const COMMENT_PATH = '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>';
+function commentIcon(size) {
+  return '<svg width="' + (size || 13) + '" height="' + (size || 13) + '" viewBox="0 0 24 24" fill="none"'
+    + ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+    + ' aria-hidden="true">' + COMMENT_PATH + '</svg>';
 }
 
 function hashTone(text) {
@@ -1392,12 +1444,15 @@ function applyAuthUI() {
     $('#user-name').textContent = displayName(state.user);
     refreshAdminFlag();
     refreshBanFlag();
+    loadMyLikes(state.feed.map((c) => c.id));
   } else {
     btn.classList.remove('hidden');
     btn.disabled = false;
     chip.classList.add('hidden');
     state.isAdmin = false;
     state.isBanned = false;
+    state.liked = new Set();
+    state.comments = {};
     state.mine = [];
     state.reports = [];
     state.bans = [];
@@ -1668,7 +1723,7 @@ function toggleTag(t) {
 
 /* ---------- 数据 ---------- */
 
-const FIELDS = 'id,owner_id,author_name,title,description,env,os,command_json,tags,visibility,import_count,created_at,updated_at';
+const FIELDS = 'id,owner_id,author_name,title,description,env,os,command_json,tags,visibility,import_count,like_count,comment_count,created_at,updated_at';
 const PAGE_SIZES = [20, 30, 50];
 
 // 搜索词直接拼进 PostgREST 过滤器，先把会破坏语法的字符换掉
@@ -1690,7 +1745,9 @@ async function loadFeed() {
 
     const from = (state.page - 1) * state.pageSize;
 
-    if (state.sort === 'hot') {
+    if (state.sort === 'like') {
+      q = q.order('like_count', { ascending: false }).order('created_at', { ascending: false });
+    } else if (state.sort === 'hot') {
       q = q.order('import_count', { ascending: false }).order('created_at', { ascending: false });
     } else {
       q = q.order('created_at', { ascending: false });
@@ -1704,6 +1761,7 @@ async function loadFeed() {
     state.feedLoaded = true;
     clearBanner();
     renderFeed();
+    loadMyLikes(state.feed.map((c) => c.id));
   } catch (e) {
     state.feedLoaded = true;
     $('#feed').innerHTML = emptyBlock('现在读不到数据，请检查网络或稍后再试');
@@ -1726,6 +1784,22 @@ async function loadTags() {
   }
   renderFilters();
   if (!$('#tag-modal').classList.contains('hidden')) renderTagPicker();
+}
+
+// 当前这一页里，我点过哪些
+async function loadMyLikes(ids) {
+  if (!state.user || !sb || !ids || !ids.length) {
+    state.liked = new Set();
+    return;
+  }
+  try {
+    const { data, error } = await sb.from('likes').select('command_id').in('command_id', ids);
+    if (error) throw error;
+    state.liked = new Set((data || []).map((r) => r.command_id));
+  } catch (e) {
+    state.liked = new Set();
+  }
+  if (state.tab === 'feed') renderFeed();
 }
 
 async function loadMine() {
@@ -1823,13 +1897,14 @@ function cardStats(c, withDate) {
   const used = c.import_count > 0
     ? '<span>' + ic('download', 12) + '已导入 ' + c.import_count + ' 次</span>'
     : '<span>' + ic('download', 12) + '还没人导入</span>';
+  const talk = '<span>' + commentIcon(12) + '评论 ' + (c.comment_count || 0) + '</span>';
   const day = withDate && c.created_at
     ? '<span>' + ic('alarm-clock', 12) + esc(new Date(c.created_at).toLocaleDateString('zh-CN')) + '</span>'
     : '';
-  return '<div class="cmd-stats">' + used + day + '</div>';
+  return '<div class="cmd-stats">' + used + talk + day + '</div>';
 }
 
-function cardHead(c) {
+function cardHead(c, withLike) {
   const meta = cardMeta(c);
   const who = c.author_name || '匿名';
   return '<div class="cmd-head">'
@@ -1837,12 +1912,22 @@ function cardHead(c) {
     + '<div class="cmd-headtext">'
     + '<h3 class="cmd-title">' + esc(c.title) + '</h3>'
     + '<p class="cmd-by">by ' + esc(who) + '</p>'
-    + '</div></div>';
+    + '</div>'
+    + (withLike ? likeButton(c) : '')
+    + '</div>';
+}
+
+function likeButton(c, big) {
+  const on = state.liked.has(c.id);
+  return '<button type="button" class="like-btn' + (on ? ' is-on' : '') + (big ? ' is-big' : '') + '"'
+    + ' data-act="like" data-id="' + esc(c.id) + '"'
+    + ' aria-pressed="' + (on ? 'true' : 'false') + '" title="' + (on ? '取消点赞' : '点赞') + '">'
+    + ic('heart', big ? 15 : 13) + '<span>' + (c.like_count || 0) + '</span></button>';
 }
 
 function feedCard(c) {
   return '<article class="cmd-card" data-act="open" data-id="' + esc(c.id) + '" title="点开看完整命令">'
-    + cardHead(c)
+    + cardHead(c, true)
     + '<p class="cmd-desc">' + esc(c.description) + '</p>'
     + codePreview(c.command_json)
     + '<div class="cmd-tags">' + osPill(c) + envPill(c) + tagPills(c.tags, 3) + '</div>'
@@ -1954,6 +2039,7 @@ function openDetail(id) {
   renderDetail();
   $('#detail-modal').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
+  if (!state.comments[id]) loadComments(id);
 }
 
 function closeDetail() {
@@ -2013,7 +2099,149 @@ function renderDetail() {
     + '<pre class="detail-cmd">' + esc(c.command_json) + '</pre>'
     + '</div>'
 
-    + '<div class="detail-foot">' + actions + '</div>';
+    + '<div class="detail-block">'
+    + '<div class="detail-block-head"><span>评论 <b id="detail-comment-count">' + (c.comment_count || 0) + '</b></span>'
+    + (state.user ? '' : '<button type="button" class="btn-sm" data-comment-login>登录后评论</button>')
+    + '</div>'
+    + '<div class="comment-list" id="detail-comments">' + commentsHtml(c.id) + '</div>'
+    + composerHtml()
+    + '</div>'
+
+    + '<div class="detail-foot">' + likeButton(c, true) + actions + '</div>';
+}
+
+/* ---------- 点赞与评论 ---------- */
+
+function commentsHtml(id) {
+  const list = state.comments[id];
+  if (!list) return '<p class="comment-empty">正在读评论…</p>';
+  if (!list.length) return '<p class="comment-empty">还没有人评论，来说两句</p>';
+  return list.map((cm) => {
+    const canDel = state.user && (cm.author_id === state.user.id || state.isAdmin);
+    const day = cm.created_at
+      ? new Date(cm.created_at).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+      : '';
+    return '<div class="comment-item">'
+      + '<div class="comment-top"><b>' + esc(cm.author_name || '匿名') + '</b><span>' + esc(day) + '</span>'
+      + (canDel ? '<button type="button" class="comment-del" data-comment-del="' + esc(cm.id) + '" data-id="' + esc(id) + '">删除</button>' : '')
+      + '</div>'
+      + '<div class="comment-body">' + esc(cm.content) + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+function composerHtml() {
+  if (!state.user) return '';
+  return '<div class="comment-form">'
+    + '<textarea id="comment-input" class="textarea" rows="3" maxlength="1000" placeholder="说说它在你机器上跑得怎么样"></textarea>'
+    + '<div class="comment-form-foot"><span class="form-tip">最多 1000 字</span>'
+    + '<button type="button" class="btn-solid" style="height:32px; padding:0 16px" data-comment-send>发表</button></div>'
+    + '</div>';
+}
+
+function refreshComments(id) {
+  if (detailId !== id) return;
+  const box = $('#detail-comments');
+  if (box) box.innerHTML = commentsHtml(id);
+  const cnt = $('#detail-comment-count');
+  if (cnt) cnt.textContent = (state.comments[id] || []).length;
+}
+
+async function loadComments(id) {
+  if (!sb) { state.comments[id] = []; refreshComments(id); return; }
+  state.comments[id] = state.comments[id] || null;
+  try {
+    const { data, error } = await sb.from('comments')
+      .select('id,command_id,author_id,author_name,content,created_at')
+      .eq('command_id', id)
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    state.comments[id] = data || [];
+  } catch (e) {
+    state.comments[id] = [];
+  }
+  const c = findCommand(id);
+  if (c) c.comment_count = state.comments[id].length;
+  refreshComments(id);
+  if (state.tab === 'feed') renderFeed();
+}
+
+// 只改心形按钮本身，不整块重绘，免得把正在写的评论草稿冲掉
+function refreshLikeButtons(id) {
+  const c = findCommand(id);
+  if (!c) return;
+  const on = state.liked.has(id);
+  document.querySelectorAll('[data-act="like"]').forEach((b) => {
+    if (b.dataset.id !== id) return;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.title = on ? '取消点赞' : '点赞';
+    const span = b.querySelector('span');
+    if (span) span.textContent = c.like_count || 0;
+  });
+}
+
+async function toggleLike(c, btn) {
+  if (!state.user) {
+    toast('登录后才能点赞');
+    return;
+  }
+  if (!sb) return;
+  const wasLiked = state.liked.has(c.id);
+  btn.disabled = true;
+  try {
+    const { data, error } = await sb.rpc('toggle_like', { p_command_id: c.id });
+    if (error) throw error;
+    const row = Array.isArray(data) ? data[0] : data;
+    const liked = row && typeof row.liked === 'boolean' ? row.liked : !wasLiked;
+    c.like_count = row && typeof row.like_count === 'number'
+      ? row.like_count
+      : Math.max(0, (c.like_count || 0) + (liked ? 1 : -1));
+    if (liked) state.liked.add(c.id); else state.liked.delete(c.id);
+    toast(liked ? '已点赞' : '已取消点赞');
+    refreshLikeButtons(c.id);
+  } catch (e) {
+    toast(describeError(e));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function sendComment(btn) {
+  const c = findCommand(detailId);
+  const input = $('#comment-input');
+  if (!c || !input || !state.user) return;
+  const text = input.value.trim();
+  if (!text) { toast('先写点什么'); input.focus(); return; }
+
+  btn.disabled = true;
+  try {
+    const { error } = await sb.from('comments').insert({
+      command_id: c.id,
+      author_id: state.user.id,
+      author_name: displayName(state.user),
+      content: text.slice(0, 1000),
+    });
+    if (error) throw error;
+    input.value = '';
+    await loadComments(c.id);
+    toast('评论已发布');
+  } catch (e) {
+    toast(describeError(e));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function deleteComment(commentId, commandId) {
+  try {
+    const { error } = await sb.from('comments').delete().eq('id', commentId);
+    if (error) throw error;
+    await loadComments(commandId);
+    toast('评论已删除');
+  } catch (e) {
+    toast(describeError(e));
+  }
 }
 
 /* ---------- 管理页 ---------- */
@@ -2742,6 +2970,16 @@ function bind() {
   });
 
   document.addEventListener('click', (e) => {
+    // 评论区的三个动作先拦，别走到卡片点击
+    const cSend = e.target.closest('[data-comment-send]');
+    if (cSend) { sendComment(cSend); return; }
+
+    const cDel = e.target.closest('[data-comment-del]');
+    if (cDel) { deleteComment(cDel.dataset.commentDel, cDel.dataset.id); return; }
+
+    const cLogin = e.target.closest('[data-comment-login]');
+    if (cLogin) { login(); return; }
+
     // 标签：侧栏与二级选择框共用一个切换逻辑
     const pick = e.target.closest('[data-tag]');
     if (pick) {
@@ -2828,6 +3066,9 @@ function bind() {
         break;
       case 'copy':
         copyText(c.command_json).then((ok) => toast(ok ? '命令已复制' : '复制没成功，长按代码块手动复制'));
+        break;
+      case 'like':
+        toggleLike(c, b);
         break;
       case 'import':
         importCommand(c, b);

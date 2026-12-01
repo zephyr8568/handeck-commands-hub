@@ -416,7 +416,191 @@ $$;
 grant execute on function public.top_tags(integer) to anon, authenticated;
 
 
--- ---------- 9. 字段注释 ----------
+-- ============================================================
+-- 9. 点赞与评论
+-- ============================================================
+
+-- 计数落在 commands 上：列表页要显示数字，不必为了一张卡片再去聚合两张表
+alter table public.commands add column if not exists like_count    integer not null default 0;
+alter table public.commands add column if not exists comment_count integer not null default 0;
+
+alter table public.commands drop constraint if exists commands_like_count_chk;
+alter table public.commands add constraint commands_like_count_chk
+  check (like_count >= 0);
+
+alter table public.commands drop constraint if exists commands_comment_count_chk;
+alter table public.commands add constraint commands_comment_count_chk
+  check (comment_count >= 0);
+
+create index if not exists commands_likes_idx
+  on public.commands (visibility, like_count desc, created_at desc);
+
+-- 谁点了哪条，一人一条
+create table if not exists public.likes (
+  id         uuid        primary key default gen_random_uuid(),
+  command_id uuid        not null references public.commands (id) on delete cascade,
+  user_id    uuid        not null default auth.uid() references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  unique (command_id, user_id)
+);
+
+create index if not exists likes_command_idx on public.likes (command_id);
+create index if not exists likes_user_idx on public.likes (user_id);
+
+-- 评论
+create table if not exists public.comments (
+  id          uuid        primary key default gen_random_uuid(),
+  command_id  uuid        not null references public.commands (id) on delete cascade,
+  author_id   uuid        not null default auth.uid() references auth.users (id) on delete cascade,
+  author_name text,
+  content     text        not null,
+  created_at  timestamptz not null default now()
+);
+
+alter table public.comments drop constraint if exists comments_content_chk;
+alter table public.comments add constraint comments_content_chk
+  check (char_length(content) between 1 and 1000);
+
+create index if not exists comments_command_idx on public.comments (command_id, created_at);
+create index if not exists comments_author_idx on public.comments (author_id);
+
+
+-- 计数同步：点赞/评论增删后把数字重算进 commands
+-- 必须 security definer，否则普通用户写不进别人那条 commands（RLS 会挡）
+create or replace function public.sync_command_counters()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_id uuid;
+begin
+  if tg_op = 'DELETE' then
+    v_id := old.command_id;
+  else
+    v_id := new.command_id;
+  end if;
+
+  if tg_table_name = 'likes' then
+    update public.commands
+       set like_count = (select count(*) from public.likes where command_id = v_id)
+     where id = v_id;
+  else
+    update public.commands
+       set comment_count = (select count(*) from public.comments where command_id = v_id)
+     where id = v_id;
+  end if;
+
+  return null;
+end;
+$$;
+
+drop trigger if exists likes_sync_counters on public.likes;
+create trigger likes_sync_counters
+  after insert or delete on public.likes
+  for each row execute function public.sync_command_counters();
+
+drop trigger if exists comments_sync_counters on public.comments;
+create trigger comments_sync_counters
+  after insert or delete on public.comments
+  for each row execute function public.sync_command_counters();
+
+
+-- ---------- 点赞：只有本人能看自己点过什么，点/取消一律走函数 ----------
+alter table public.likes enable row level security;
+
+drop policy if exists "likes_select_own" on public.likes;
+create policy "likes_select_own"
+  on public.likes for select to authenticated
+  using (user_id = auth.uid());
+
+grant select on public.likes to authenticated;
+
+create or replace function public.toggle_like(p_command_id uuid)
+returns table (liked boolean, like_count integer)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid     uuid := auth.uid();
+  v_visible boolean;
+  v_liked   boolean;
+  v_count   integer;
+begin
+  if v_uid is null then
+    raise exception '登录后才能点赞';
+  end if;
+
+  select c.visibility = 'public' into v_visible
+    from public.commands c where c.id = p_command_id;
+
+  if v_visible is null then
+    raise exception '这条指令不在了';
+  end if;
+  if not v_visible then
+    raise exception '私有指令不能点赞';
+  end if;
+
+  delete from public.likes
+   where command_id = p_command_id and user_id = v_uid;
+
+  if found then
+    v_liked := false;
+  else
+    insert into public.likes (command_id, user_id)
+    values (p_command_id, v_uid)
+    on conflict (command_id, user_id) do nothing;
+    v_liked := true;
+  end if;
+
+  select count(*)::integer into v_count
+    from public.likes where command_id = p_command_id;
+
+  return query select v_liked, v_count;
+end;
+$$;
+
+grant execute on function public.toggle_like(uuid) to authenticated;
+
+
+-- ---------- 评论：公开内容谁都能看，登录才能写，本人或管理员能删 ----------
+alter table public.comments enable row level security;
+
+drop policy if exists "comments_select_visible" on public.comments;
+create policy "comments_select_visible"
+  on public.comments for select to anon, authenticated
+  using (
+    exists (
+      select 1 from public.commands c
+       where c.id = command_id
+         and (c.visibility = 'public' or c.owner_id = auth.uid())
+    )
+  );
+
+drop policy if exists "comments_insert_own" on public.comments;
+create policy "comments_insert_own"
+  on public.comments for insert to authenticated
+  with check (
+    author_id = auth.uid()
+    and exists (
+      select 1 from public.commands c
+       where c.id = command_id
+         and (c.visibility = 'public' or c.owner_id = auth.uid())
+    )
+  );
+
+drop policy if exists "comments_delete_own_or_admin" on public.comments;
+create policy "comments_delete_own_or_admin"
+  on public.comments for delete to authenticated
+  using (author_id = auth.uid() or public.is_admin());
+
+grant select on public.comments to anon;
+grant select, insert, delete on public.comments to authenticated;
+
+
+-- ---------- 10. 字段注释 ----------
 comment on table  public.commands              is '指令社区：用户投稿的命令文本';
 comment on column public.commands.owner_id     is '投稿人，等于提交时登录用户的 auth.uid()';
 comment on column public.commands.author_name  is '投稿人的 GitHub 用户名';
@@ -426,6 +610,8 @@ comment on column public.commands.command_json is '导入命令 / JSON 文本';
 comment on column public.commands.tags         is '自定义标签，最多 6 个';
 comment on column public.commands.visibility   is 'public 公开在广场，private 只有作者自己看得见';
 comment on column public.commands.import_count is '被「一键导入」成功的次数，热门排序按它排';
+comment on column public.commands.like_count   is '被点赞的次数，由 likes 的触发器维护';
+comment on column public.commands.comment_count is '评论条数，由 comments 的触发器维护';
 comment on column public.commands.updated_at   is '最后一次修改时间，由触发器维护';
 
 comment on table  public.admins                is '管理员名单，GitHub 用户名对得上就是管理员';
@@ -440,9 +626,13 @@ comment on column public.reports.reason        is 'harm 有危害 / useless 无�
 comment on column public.reports.note          is '举报人补的备注，最长 500';
 comment on column public.reports.status        is 'open 待处理 / done 已处理 / dismissed 忽略';
 
+comment on table  public.likes                 is '点赞：一个用户对一条指令只有一条，点/取消走 toggle_like()';
+comment on table  public.comments              is '指令评论，登录后才能写，本人或管理员能删';
+comment on column public.comments.author_name  is '评论时的 GitHub 用户名，写死一份方便列表直接显示';
+
 
 -- ============================================================
--- 10. 数据库日常维护（需要时单独选中某段执行，不要整段跑）
+-- 11. 数据库日常维护（需要时单独选中某段执行，不要整段跑）
 -- ============================================================
 -- 看看谁投得多：
 --   select author_name, count(*) filter (where visibility = 'public') as public_cnt,
@@ -461,6 +651,19 @@ comment on column public.reports.status        is 'open 待处理 / done 已处�
 -- 导入榜（热门排序看的就是这一列）：
 --   select title, import_count from public.commands
 --    where visibility = 'public' order by import_count desc limit 20;
+--
+-- 点赞榜 / 评论榜：
+--   select title, like_count, comment_count from public.commands
+--    where visibility = 'public' order by like_count desc limit 20;
+--
+-- 某条指令的评论：
+--   select author_name, content, created_at from public.comments
+--    where command_id = '指令uuid' order by created_at;
+--
+-- 计数被人手动改歪了，重算一遍：
+--   update public.commands c set
+--     like_count    = (select count(*) from public.likes    where command_id = c.id),
+--     comment_count = (select count(*) from public.comments where command_id = c.id);
 --
 -- 某个指令的计数被刷了，清零：
 --   update public.commands set import_count = 0 where id = '指令uuid';
