@@ -701,6 +701,7 @@ img { display: block; }
 @media (min-width: 640px) { .modal-card { border-radius: 18px; box-shadow: 0 18px 48px rgba(15, 23, 42, .18); } }
 .modal-card.is-narrow { max-width: 460px; }
 .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.modal-head-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 .modal-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
 .modal-head p { margin: 2px 0 0; font-size: 12px; color: var(--text-mute); }
 .icon-btn {
@@ -757,6 +758,49 @@ img { display: block; }
 .picker-item .row-icon { width: 15px; height: 15px; flex: none; }
 .picker-item .row-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .picker-item.is-active .filter-check { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+/* 粘贴 / 图标选择 */
+.io-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 30px; padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px; font-weight: 600;
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+.io-btn svg { width: 13px; height: 13px; flex: none; }
+.io-btn:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text); background: var(--bg); }
+.io-btn:disabled { opacity: .45; cursor: default; }
+.io-btn.is-solid { background: var(--blue); border-color: var(--blue); color: #fff; }
+.io-btn.is-solid:hover:not(:disabled) { background: var(--blue-hover); color: #fff; }
+
+.icon-field { display: flex; align-items: center; gap: 9px; }
+.icon-chip {
+  width: 40px; height: 40px; flex: none;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--blue);
+  display: grid; place-items: center;
+}
+.icon-chip svg { width: 20px; height: 20px; }
+.icon-name { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.icon-picker { display: flex; flex-direction: column; gap: 10px; max-height: 46vh; overflow-y: auto; padding-right: 4px; }
+.icon-group h4 { margin: 0 0 5px; font-size: 11.5px; font-weight: 600; color: var(--text-mute); }
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; }
+.icon-cell {
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  color: var(--text-sub);
+  display: grid; place-items: center;
+}
+.icon-cell:hover { background: var(--bg-soft); color: var(--text); }
+.icon-cell.is-active { background: var(--blue-soft); border-color: var(--blue-soft-border); color: var(--blue); }
+.icon-cell svg { width: 18px; height: 18px; }
 
 /* ============================================================
    9. 页脚 / toast
@@ -1031,20 +1075,43 @@ img { display: block; }
   <div class="modal-card">
     <div class="modal-head">
       <div><h2 id="modal-title">新建指令</h2></div>
-      <button id="modal-close" type="button" class="icon-btn" aria-label="关闭">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      </button>
+      <div class="modal-head-actions">
+        <button type="button" id="paste-btn" class="io-btn is-solid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1"/></svg>
+          <span>从剪贴板导入</span>
+        </button>
+        <button id="modal-close" type="button" class="icon-btn" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
     </div>
 
     <form id="form" style="display:flex; flex-direction:column; gap:13px">
       <div class="field">
-        <label for="f-title">指令名</label>
+        <label for="f-title">命令标题</label>
         <input id="f-title" class="input" maxlength="80" placeholder="例如：一键清空回收站">
       </div>
 
       <div class="field">
-        <label for="f-desc">功能介绍</label>
+        <label for="f-desc">说明</label>
         <textarea id="f-desc" class="textarea" rows="3" maxlength="600" placeholder="说清楚它做什么、会改什么"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="f-cmd">命令</label>
+        <textarea id="f-cmd" class="textarea" rows="6" spellcheck="false"
+          placeholder="粘贴编辑器里复制出来的卡片，或者直接粘命令原文"
+          style="font-family:var(--mono); font-size:12.5px"></textarea>
+      </div>
+
+      <div class="field">
+        <span style="font-size:12px; color:var(--text-mute)">图标</span>
+        <div class="icon-field">
+          <div id="icon-chip" class="icon-chip"></div>
+          <span id="icon-name" class="icon-name">按第一个标签自动配</span>
+          <button type="button" id="icon-pick-btn" class="io-btn">选择图标</button>
+        </div>
+        <p id="icon-tip" class="form-tip hidden">数据库还没有 icon 字段，先跑一遍 supabase_init.sql 再来选图标</p>
       </div>
 
       <div class="field-row">
@@ -1063,12 +1130,6 @@ img { display: block; }
             <option value="powershell">PowerShell</option>
           </select>
         </div>
-      </div>
-
-      <div class="field">
-        <label for="f-cmd">导入命令 / JSON 文本</label>
-        <textarea id="f-cmd" class="textarea" rows="6" spellcheck="false" placeholder="粘贴命令原文"
-          style="font-family:var(--mono); font-size:12.5px"></textarea>
       </div>
 
       <div class="field">
@@ -1093,6 +1154,25 @@ img { display: block; }
         <button type="submit" id="save-btn" class="btn-solid">保存</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ============ 图标选择弹层 ============ -->
+<div id="icon-modal" class="modal-mask hidden">
+  <div class="modal-card is-narrow">
+    <div class="modal-head">
+      <div><h2>选择图标</h2></div>
+      <button id="icon-close" type="button" class="icon-btn" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/></svg>
+      <input id="icon-search" type="text" autocomplete="off" class="search-input" placeholder="搜索图标">
+    </div>
+
+    <div id="icon-picker" class="icon-picker"></div>
   </div>
 </div>
 
@@ -1225,6 +1305,29 @@ const TAG_META = {
   '整理': ['layout-grid', 'teal'],
 };
 
+/* ---------- 图标库（assets/icons.js，与编辑器同一套） ---------- */
+
+const ICON_GROUPS = window.HAN_DECK_ICONS || [];
+const ICON_SET = {};
+const ICON_LABEL = {};
+ICON_GROUPS.forEach((g) => {
+  (g.icons || []).forEach((it) => {
+    ICON_SET[it[0]] = true;
+    ICON_LABEL[it[0]] = it[1];
+  });
+});
+
+// 数据库有没有 icon 字段，init 时探一次；没有就退回按标签取图标
+let iconOk = false;
+
+function iconLabel(name) {
+  return ICON_LABEL[name] || name || '';
+}
+
+function cardIcon(c) {
+  return c && c.icon && ICON_SET[c.icon] ? c.icon : '';
+}
+
 const state = {
   user: null,
   isAdmin: false,
@@ -1257,6 +1360,10 @@ const state = {
   editingId: null,
   visibility: 'private',
   formTags: [],
+  formIcon: '',
+  iconSearch: '',
+  envTouched: false,
+  osTouched: false,
   reportTarget: null,
   reportReason: '',
 };
@@ -1298,9 +1405,11 @@ function tagMeta(t) {
   return TAG_META[t] || ['flag', hashTone(String(t || ''))];
 }
 
-// 一张卡片的主图标：先看第一个标签，没有标签就看执行环境
+// 一张卡片的主图标：作者选过图标就用它，否则看第一个标签，再没有就看执行环境
 function cardMeta(c) {
   const first = (c.tags || [])[0];
+  const own = cardIcon(c);
+  if (own) return { icon: own, tone: first ? tagMeta(first)[1] : hashTone(own) };
   if (first) {
     const m = tagMeta(first);
     return { icon: m[0], tone: m[1] };
@@ -1364,6 +1473,21 @@ function isConfigured() {
 
 /* ---------- 启动 ---------- */
 
+// 探一下 commands 里有没有 icon 列（老库还没跑升级脚本时没有）
+async function probeIcon() {
+  if (!sb) return;
+  try {
+    const { error } = await sb.from('commands').select('icon').limit(1);
+    iconOk = !error;
+  } catch (e) {
+    iconOk = false;
+  }
+  if (!iconOk) {
+    $('#icon-tip').classList.remove('hidden');
+    $('#icon-pick-btn').disabled = true;
+  }
+}
+
 async function init() {
   renderFilters();
   renderMineFilters();
@@ -1420,6 +1544,7 @@ async function init() {
     state.user = null;
   }
   applyAuthUI();
+  await probeIcon();
   loadTags();
   loadFeed();
 }
@@ -1734,7 +1859,9 @@ function toggleTag(t) {
 
 /* ---------- 数据 ---------- */
 
-const FIELDS = 'id,owner_id,author_name,title,description,env,os,command_json,tags,visibility,import_count,like_count,comment_count,created_at,updated_at';
+const BASE_FIELDS = 'id,owner_id,author_name,title,description,env,os,command_json,tags,visibility,import_count,like_count,comment_count,created_at,updated_at';
+// icon 是后加的列：老库还没跑升级脚本时查它会整条报错，所以探到有才带上
+const fields = () => (iconOk ? BASE_FIELDS + ',icon' : BASE_FIELDS);
 const PAGE_SIZES = [20, 30, 50];
 
 // 搜索词直接拼进 PostgREST 过滤器，先把会破坏语法的字符换掉
@@ -1746,7 +1873,7 @@ async function loadFeed() {
   if (!sb) return;
   if (!state.feedLoaded) $('#feed').innerHTML = loadingBlock();
   try {
-    let q = sb.from('commands').select(FIELDS, { count: 'exact' }).eq('visibility', 'public');
+    let q = sb.from('commands').select(fields(), { count: 'exact' }).eq('visibility', 'public');
     if (state.os !== 'all') q = q.eq('os', state.os);
     if (state.env !== 'all') q = q.eq('env', state.env);
     if (state.tags.length) q = q.overlaps('tags', state.tags);
@@ -1817,7 +1944,7 @@ async function loadMine() {
   if (!sb || !state.user) return;
   if (!state.mineLoaded) $('#mine').innerHTML = loadingBlock();
   try {
-    let q = sb.from('commands').select(FIELDS, { count: 'exact' }).eq('owner_id', state.user.id);
+    let q = sb.from('commands').select(fields(), { count: 'exact' }).eq('owner_id', state.user.id);
     if (state.mineVis !== 'all') q = q.eq('visibility', state.mineVis);
 
     const kw = sanitizeKw(state.q);
@@ -2061,7 +2188,7 @@ function closeDetail() {
 
 // 上层弹层关掉后，底下还有详情就继续锁滚动
 function syncBodyLock() {
-  const anyOpen = ['#detail-modal', '#modal', '#report-modal', '#tag-modal']
+  const anyOpen = ['#detail-modal', '#modal', '#report-modal', '#tag-modal', '#icon-modal']
     .some((s) => $(s) && !$(s).classList.contains('hidden'));
   document.body.style.overflow = anyOpen ? 'hidden' : '';
 }
@@ -2440,6 +2567,7 @@ async function importCommand(c, btn) {
     os: c.os,
     env: c.env,
     command: c.command_json,
+    icon: c.icon || '',
     tags: c.tags || [],
     author_name: c.author_name || '',
   };
@@ -2627,6 +2755,184 @@ async function removeAdmin(id) {
   }
 }
 
+/* ---------- 从剪贴板导入 ---------- */
+
+// 编辑器里「复制」出来的是一张卡片 JSON，字段和编辑器的 IMPORT_KEYS 对得上：
+// title / subtitle / icon / _shell / _exec。社区自己的导入体、一坨命令原文也都认。
+const PS_HINT = /(\b(Get|Set|New|Remove|Start|Stop|Restart|Clear|Invoke|Test|Add|Select|Write|Out|Copy|Move|Enable|Disable|Update|Install|Uninstall|Import|Export|Measure|Resolve|Compress|Expand|Join|Split|Rename|ForEach|Where|Register|Unregister|Wait)-[A-Za-z]{2,}|\$env:|\$PSVersionTable|\[[A-Za-z.]+\]::)/;
+const MAC_HINT = /\b(defaults|killall|brew|launchctl|osascript|pbcopy|pbpaste|diskutil|dscacheutil)\b/;
+const WIN_HINT = /\b(netsh|taskkill|tasklist|ipconfig|netstat|wmic|winget|schtasks|taskmgr|diskpart|explorer|powershell|cmd\.exe|reg\s+(add|delete|query))\b|%[A-Za-z_]{2,}%|\\Users\\/i;
+const LINUX_HINT = /(^|\s)(sudo|apt|apt-get|yum|dnf|systemctl|chmod|chown|journalctl|lsblk|mount|dd\s+if=)|(^|\s)(du|df)\s+-|(^|\s)ps\s+aux/;
+
+function guessEnv(text) {
+  return PS_HINT.test(String(text || '')) ? 'powershell' : 'cmd';
+}
+
+function guessOs(text) {
+  const t = String(text || '');
+  if (MAC_HINT.test(t)) return 'mac';
+  if (WIN_HINT.test(t)) return 'windows';
+  if (LINUX_HINT.test(t)) return 'linux';
+  return '';
+}
+
+function stripShellPrefix(text) {
+  return String(text || '').trim()
+    .replace(/^cmd(\.exe)?\s*\/c\s+/i, '')
+    .replace(/^powershell(\.exe)?\s+-c\s+/i, '')
+    .trim();
+}
+
+function readPasted(raw) {
+  const text = String(raw || '').replace(/\r\n/g, '\n').trim();
+  if (!text) return { empty: true };
+
+  // 贴过来的东西常带代码块围栏、''' 包裹、行尾逗号
+  let body = text.replace(/^```[a-zA-Z]*\s*/, '').replace(/```$/, '').trim();
+  if (body.startsWith("'''") && body.endsWith("'''")) body = body.slice(3, -3).trim();
+  if (body.endsWith(',')) body = body.slice(0, -1).trim();
+
+  let card = null;
+  if (body.charAt(0) === '{' || body.charAt(0) === '[') {
+    try {
+      const parsed = JSON.parse(body);
+      card = Array.isArray(parsed) ? parsed[0] : parsed;
+    } catch (e) {
+      // 一行一条地贴也认
+      try {
+        card = body.split('\n').map((l) => l.trim().replace(/,$/, '')).filter(Boolean)
+          .map((l) => JSON.parse(l))[0];
+      } catch (e2) {
+        card = null;
+      }
+    }
+  }
+
+  if (!card || typeof card !== 'object' || Array.isArray(card)) {
+    return { ok: true, plain: true, command: text, env: guessEnv(text), os: guessOs(text) };
+  }
+
+  const shell = String(card._shell || card.shell || card.env || '').toLowerCase();
+  const command = stripShellPrefix(card._exec || card.command || card.datacommand || '');
+  const rawIcon = String(card.icon || '');
+  const info = {
+    ok: true,
+    title: String(card.title || card.name || '').trim(),
+    description: String(card.subtitle || card.description || card.desc || '').trim(),
+    icon: ICON_SET[rawIcon] ? rawIcon : '',
+    command,
+    env: (shell === 'powershell' || shell === 'cmd') ? shell : (command ? guessEnv(command) : ''),
+    os: ['windows', 'linux', 'mac'].indexOf(card.os) >= 0 ? card.os : (command ? guessOs(command) : ''),
+    tags: Array.isArray(card.tags)
+      ? card.tags.filter((t) => typeof t === 'string' && t.trim()).slice(0, 6)
+      : [],
+  };
+  if (!info.title && !info.description && !info.command) {
+    return { ok: false, error: '这段 JSON 里没找到指令名、介绍或命令' };
+  }
+  return info;
+}
+
+// 剪贴板里的东西直接铺到表单上：卡片 JSON 拆成字段，纯命令就只剩命令原文。
+// 卡片结构跟编辑器是同一套（title / subtitle / icon / _shell / _exec），不用问用户。
+function fillFromPaste(raw) {
+  const info = readPasted(raw);
+  if (info.empty) return false;
+
+  const box = $('#f-cmd');
+  if (!info.ok) {
+    box.value = String(raw || '').trim();
+    toast(info.error);
+    return false;
+  }
+
+  box.value = info.command || String(raw || '').trim();
+
+  if (info.env && !state.envTouched) $('#f-env').value = info.env;
+  if (info.os && !state.osTouched) $('#f-os').value = info.os;
+
+  if (info.plain) {
+    toast('命令原文已经放进来了');
+    return true;
+  }
+
+  if (info.title) $('#f-title').value = info.title;
+  if (info.description) $('#f-desc').value = info.description;
+  if (info.icon) setFormIcon(info.icon);
+  if (info.tags.length) {
+    state.formTags = info.tags.map((t) => t.slice(0, 20));
+    renderTagBox();
+  }
+  toast('已按卡片填好，核对一下再保存');
+  return true;
+}
+
+async function pasteClipboard() {
+  let text = '';
+  try {
+    text = await withTimeout(navigator.clipboard.readText(), 1200);
+  } catch (e) {
+    toast('读不到剪贴板，在框里按 Ctrl+V');
+    return;
+  }
+  if (!text || !text.trim()) {
+    toast('剪贴板是空的');
+    return;
+  }
+  fillFromPaste(text);
+  $('#f-cmd').focus();
+}
+
+/* ---------- 图标选择 ---------- */
+
+function setFormIcon(name) {
+  state.formIcon = ICON_SET[name] ? name : '';
+  $('#icon-chip').innerHTML = ic(state.formIcon || 'sparkles', 20);
+  $('#icon-name').textContent = state.formIcon ? iconLabel(state.formIcon) : '按第一个标签自动配';
+}
+
+function renderIconPicker() {
+  const kw = String(state.iconSearch || '').trim().toLowerCase();
+  const box = $('#icon-picker');
+  const groups = ICON_GROUPS.map((g) => ({
+    name: g.name,
+    icons: (g.icons || []).filter((it) => !kw
+      || String(it[0]).toLowerCase().indexOf(kw) >= 0
+      || String(it[1]).indexOf(kw) >= 0),
+  })).filter((g) => g.icons.length);
+
+  if (!groups.length) {
+    box.innerHTML = '<p class="form-tip">没有匹配的图标</p>';
+    return;
+  }
+
+  const cell = (name, title) => '<button type="button" class="icon-cell'
+    + (state.formIcon === name ? ' is-active' : '') + '" data-icon="' + esc(name) + '"'
+    + ' title="' + esc(title) + '" aria-label="' + esc(title) + '">' + ic(name, 18) + '</button>';
+
+  const head = kw ? '' : '<div class="icon-group"><h4>默认</h4><div class="icon-grid">'
+    + '<button type="button" class="icon-cell' + (state.formIcon ? '' : ' is-active')
+    + '" data-icon="" title="按第一个标签自动配" aria-label="按第一个标签自动配">' + ic('sparkles', 18)
+    + '</button></div></div>';
+
+  box.innerHTML = head + groups.map((g) => '<div class="icon-group"><h4>' + esc(g.name)
+    + '</h4><div class="icon-grid">' + g.icons.map((it) => cell(it[0], it[1])).join('')
+    + '</div></div>').join('');
+}
+
+function openIconPicker() {
+  state.iconSearch = '';
+  $('#icon-search').value = '';
+  renderIconPicker();
+  $('#icon-modal').classList.remove('hidden');
+  setTimeout(() => $('#icon-search').focus(), 30);
+}
+
+function closeIconPicker() {
+  $('#icon-modal').classList.add('hidden');
+  syncBodyLock();
+}
+
 /* ---------- 标签输入 ---------- */
 
 function renderTagBox() {
@@ -2686,6 +2992,9 @@ function openEditor(cmd) {
   state.formTags = cmd && Array.isArray(cmd.tags) ? cmd.tags.slice(0, 6) : [];
   $('#tag-input').value = '';
   renderTagBox();
+  setFormIcon(cmd ? cardIcon(cmd) : '');
+  state.envTouched = false;
+  state.osTouched = false;
   setVisibility(cmd ? cmd.visibility : 'private');
   $('#form-error').classList.add('hidden');
   $('#modal').classList.remove('hidden');
@@ -2715,9 +3024,9 @@ async function saveCommand(ev) {
   const os = $('#f-os').value;
   const env = $('#f-env').value;
 
-  if (!title) return formFail('指令名不能空着');
-  if (!description) return formFail('功能介绍不能空着，写清楚它做什么');
-  if (!command) return formFail('命令内容不能空着');
+  if (!title) return formFail('命令标题不能空着');
+  if (!description) return formFail('说明不能空着，写清楚它做什么');
+  if (!command) return formFail('命令不能空着');
 
   const rest = $('#tag-input').value.trim();
   $('#tag-input').value = '';
@@ -2738,6 +3047,7 @@ async function saveCommand(ev) {
     visibility: state.visibility,
     author_name: displayName(state.user),
   };
+  if (iconOk) payload.icon = state.formIcon || null;
 
   try {
     if (state.editingId) {
@@ -2875,6 +3185,31 @@ function bind() {
     if (e.target === $('#modal')) closeEditor();
   });
 
+  // 命令原文：从剪贴板导入，或者直接在框里 Ctrl+V，两种都铺到表单上
+  $('#paste-btn').addEventListener('click', pasteClipboard);
+  $('#f-cmd').addEventListener('paste', () => {
+    setTimeout(() => fillFromPaste($('#f-cmd').value), 30);
+  });
+  $('#f-os').addEventListener('change', () => { state.osTouched = true; });
+  $('#f-env').addEventListener('change', () => { state.envTouched = true; });
+
+  // 图标
+  $('#icon-pick-btn').addEventListener('click', openIconPicker);
+  $('#icon-close').addEventListener('click', closeIconPicker);
+  $('#icon-search').addEventListener('input', (e) => {
+    state.iconSearch = e.target.value;
+    renderIconPicker();
+  });
+  $('#icon-picker').addEventListener('click', (e) => {
+    const cell = e.target.closest('[data-icon]');
+    if (!cell) return;
+    setFormIcon(cell.dataset.icon);
+    closeIconPicker();
+  });
+  $('#icon-modal').addEventListener('click', (e) => {
+    if (e.target === $('#icon-modal')) closeIconPicker();
+  });
+
   // 标签二级选择框
   $('#tag-more-btn').addEventListener('click', openTagPicker);
   $('#tag-modal-close').addEventListener('click', closeTagPicker);
@@ -2956,6 +3291,7 @@ function bind() {
     if (e.key !== 'Escape') return;
     // 一次只关最上面那层
     if (!$('#report-modal').classList.contains('hidden')) return closeReport();
+    if (!$('#icon-modal').classList.contains('hidden')) return closeIconPicker();
     if (!$('#modal').classList.contains('hidden')) return closeEditor();
     if (!$('#tag-modal').classList.contains('hidden')) return closeTagPicker();
     if (!$('#detail-modal').classList.contains('hidden')) return closeDetail();

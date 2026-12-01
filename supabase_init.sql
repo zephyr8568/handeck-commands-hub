@@ -18,6 +18,7 @@ create table if not exists public.commands (
   os           text        not null,
   command_json text        not null,
   tags         text[]      not null default '{}',
+  icon         text,
   visibility   text        not null default 'private',
   import_count integer     not null default 0,
   created_at   timestamptz not null default now(),
@@ -28,6 +29,8 @@ create table if not exists public.commands (
 alter table public.commands add column if not exists tags         text[]      not null default '{}';
 alter table public.commands add column if not exists updated_at    timestamptz not null default now();
 alter table public.commands add column if not exists import_count  integer     not null default 0;
+-- 卡片图标：就是 assets/icons.js 里的图标名，空着就按第一个标签自动配
+alter table public.commands add column if not exists icon         text;
 
 
 -- ---------- 2. 约束 ----------
@@ -63,6 +66,10 @@ alter table public.commands add constraint commands_tags_chk
 alter table public.commands drop constraint if exists commands_import_count_chk;
 alter table public.commands add constraint commands_import_count_chk
   check (import_count >= 0);
+
+alter table public.commands drop constraint if exists commands_icon_chk;
+alter table public.commands add constraint commands_icon_chk
+  check (icon is null or char_length(icon) between 1 and 40);
 
 
 -- ---------- 3. 索引 ----------
@@ -608,6 +615,7 @@ comment on column public.commands.env          is '执行环境：cmd / powershe
 comment on column public.commands.os           is '系统分类：windows / linux / mac';
 comment on column public.commands.command_json is '导入命令 / JSON 文本';
 comment on column public.commands.tags         is '自定义标签，最多 6 个';
+comment on column public.commands.icon         is '卡片图标，取 assets/icons.js 里的图标名；空着按第一个标签自动配';
 comment on column public.commands.visibility   is 'public 公开在广场，private 只有作者自己看得见';
 comment on column public.commands.import_count is '被「一键导入」成功的次数，热门排序按它排';
 comment on column public.commands.like_count   is '被点赞的次数，由 likes 的触发器维护';
