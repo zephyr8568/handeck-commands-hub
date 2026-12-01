@@ -3,43 +3,69 @@
 一个纯静态的指令分享站：没有服务器、没有构建步骤，浏览器直接和 Supabase 说话。
 打开 `index.html` 就能用，扔到 GitHub Pages 就是线上站。
 
+## 功能
+
+**广场（不用登录）**
+- 左侧栏筛：系统（Windows / Linux / macOS）、执行环境（cmd / PowerShell）、标签
+- 标签用数据库里真实存在的标签（`top_tags` 统计），主栏只放最热的 10 个；再多要点「更多标签」进二级选择框，可搜索、可多选，选中的按「命中任意一个」筛
+- 顶部关键词搜索，匹配指令名、介绍、投稿人，和筛选条件叠加生效
+- 最新 / 热门两种排序：最新按发布时间，热门按被「一键导入」的次数
+- 分页取数，每页默认 20 条，可切 30 / 50；筛选、搜索、排序都下推到数据库，一次只读一页
+- 卡片一行三个：主图标（取第一个标签的图标与配色）、指令名、投稿人、介绍、命令预览、系统与环境、标签、导入次数、日期
+- **点卡片任意位置弹详情**：完整介绍 + 完整命令（长命令在框里滚动，不截断）+ 导入次数，底部是这条指令该有的动作（广场：举报 / 一键导入；我的投稿：编辑 / 上架撤下 / 删除）；点卡上的按钮不会误开详情，选中的文字也不会
+- 一键导入（写进本机 HanDeck，见下）、复制、举报（单选理由 + 备注，进后台队列）
+
+**我的投稿（登录后出现）**
+- 只看自己的内容，按「全部 / 已上架 / 私有」筛，同样可以用搜索框找、同样分页
+- 新建（默认私有）、编辑、删除，卡片上直接「一键上架 / 撤下」
+- 标签最多 6 个，回车或逗号加一个，点胶囊上的叉删掉
+
+**管理（只有管理员看得见）**
+- 举报队列：谁举报了哪条、理由、备注、指令原文、当前是公开还是已下架，待处理的排在最前
+- 每一条可以「下架」（指令转 private 并把举报标记已处理）、「删除指令」、「忽略」、「标记已处理」
+- 管理员名单：填 GitHub 用户名就能加人，对得上用户名即生效；自己那一行不可移除
+- 黑名单：填用户名拉黑，同时把他已经上架的内容全部转私有，界面会告诉你撤下了几条；被拉黑的人还能登录、还能存私有指令，但上架会被数据库直接拒掉，解除后恢复
+
+**出错时**
+- 网络或数据库请求失败一律在顶部给中文提示，列表位留空状态，不白屏
+- 底部常驻一行：这里只是别人写的命令文本，导入后会真的在你电脑上执行，看懂了再用
+
 ## 上线四步
 
 ### 1. 建表
 
 Supabase 控制台 → SQL Editor → 新建查询 → 把 `supabase_init.sql` 整段粘进去 → Run。
-表、约束、RLS 四条策略、索引一次性建好，重复执行也没事。
+表、约束、索引、`updated_at` 触发器、RLS 策略、`is_admin()` 函数一次建好；重复执行不会报错，老库会自动补列。
 
-### 2. 填三个值
+脚本最后会插一个初始管理员 `lanzeweie`，要换成别人就改第 7 节那一行 `values ('lanzeweie', ...)`。
+
+### 2. 填两个值
 
 打开 `index.html`，只改顶部这一段：
 
 ```js
 const CONFIG = {
-  SUPABASE_URL: 'https://xxxx.supabase.co',   // Supabase 控制台 → Project Settings → API → Project URL
-  SUPABASE_ANON_KEY: 'sb_publishable_...',    // 同一页面的 anon / publishable key
-  REPORT_EMAIL: 'you@example.com',            // 举报邮件收到哪个邮箱
+  SUPABASE_URL: 'https://xxxx.supabase.co',   // Project Settings → API → Project URL
+  SUPABASE_ANON_KEY: 'sb_publishable_...',    // 同页面的 anon / publishable key
 };
 ```
 
-anon key 是公开密钥，写在静态页里是设计如此；真正的权限由 RLS 兜着，未登录读不到 private。
+anon key 是公开密钥，写在静态页里是设计如此；真正的权限由 RLS 兜着，未登录读不到 private，也读不到举报和管理员名单。
 
 ### 3. 开 GitHub 登录
 
 - GitHub → Settings → Developer settings → OAuth Apps → New OAuth App
   - Homepage URL：你的站点地址
   - Authorization callback URL：`https://<你的项目 ref>.supabase.co/auth/v1/callback`
-- 拿到 Client ID / Client secret，填进 Supabase 控制台 → Authentication → Providers → GitHub，并启用。
-- 顺手在 Authentication → URL Configuration 里把站点地址加进 Redirect URLs。
+- Client ID / Client secret 填进 Supabase 控制台 → Authentication → Providers → GitHub，并启用。
+- Authentication → URL Configuration 里把站点地址加进 Redirect URLs。
 
-client secret 只填在 Supabase 后台，不要提交到这个仓库。
+client secret 只填在 Supabase 后台，不要提交到仓库。
 
 ### 4. 开 Pages + 定时保活
 
 - Settings → Pages → Source 选 `main` 分支 `/ (root)`。
-- Settings → Secrets and variables → Actions 新增两个 secret：
-  - `SUPABASE_URL`
-  - `SUPABASE_ANON_KEY`
+- Settings → Secrets and variables → Actions 新增两个 secret：`SUPABASE_URL`、`SUPABASE_ANON_KEY`。
 
 `.github/workflows/keep-alive.yml` 每 3 天匿名读一次 `commands` 表，避免免费版项目 7 天无请求休眠。
 
@@ -47,15 +73,136 @@ client secret 只填在 Supabase 后台，不要提交到这个仓库。
 
 | 文件 | 作用 |
 | --- | --- |
-| `index.html` | 整个前端：广场、筛选、GitHub 登录、我的投稿、增删改、复制与举报 |
-| `supabase_init.sql` | 建表脚本，含 RLS 策略与索引 |
+| `index.html` | 整个前端：广场、左侧栏筛选（系统 / 环境 / 标签）、标签二级选择框、搜索、登录、我的投稿、举报弹层、管理页 |
+| `assets/icons.js` | 图标库，从 HanDesk 编辑器 `server/editor/static/icons.js` 原样同步，改图标回源文件重拷一遍，别在这里单独改 |
+| `supabase_init.sql` | 建表 / 升级脚本，含约束、索引、触发器、RLS、管理员函数；末尾附常用维护语句 |
+| `dev/mock-supabase.js` | 演示后端，只在 `index.html?demo=1` 时加载，数据全在内存里 |
 | `.github/workflows/keep-alive.yml` | 定时 ping，防休眠 |
+
+## 界面
+
+版式是左侧 246px 筛选栏 + 右侧内容栏，内容区指令卡一行三个（≤1180px 两列，≤780px 一列）。
+配色沿用 HanDeck 那一套：底色 `#F5F6F8`、卡片纯白、描边 `#EAECEF`、主色 `#0D84FF`，橙 `#FF6900`、绿 `#00B578`、红 `#E5484D`。
+
+- 卡片主图标取「第一个标签」的图标与配色，同一个标签在哪张卡上都是同一个图标，没有标签才退回执行环境的图标。
+- 图标全部来自 `assets/icons.js`（HanDeck 编辑器的图标库），不在页面里另画 SVG。
+- 标签池是运行时从数据库读的（`top_tags(p_limit)`），不写死在页面里。
 
 ## 数据模型
 
-`public.commands`：`id` / `owner_id` / `author_name` / `title` / `description` / `env` / `os` / `command_json` / `visibility` / `created_at`。
+**`public.commands`**
 
-`visibility` 只有 `public` 和 `private` 两个值。谁都能读 `public`；`private` 只有作者本人看得见；写、改、删都要求 `auth.uid() = owner_id`。
+| 列 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | uuid | 主键，`gen_random_uuid()` |
+| `owner_id` | uuid | 默认 `auth.uid()`，关联 `auth.users`，删号时级联删 |
+| `author_name` | text | 投稿人的 GitHub 用户名 |
+| `title` | text | 指令名，1~80 字 |
+| `description` | text | 功能介绍，1~600 字 |
+| `env` | text | `cmd` / `powershell` |
+| `os` | text | `windows` / `linux` / `mac` |
+| `command_json` | text | 导入命令 / JSON 文本，最长 20000 |
+| `tags` | text[] | 自定义标签，最多 6 个，GIN 索引 |
+| `visibility` | text | `public` / `private`，默认 private |
+| `import_count` | integer | 被「一键导入」成功的次数，热门排序按它排 |
+| `created_at` | timestamptz | 创建时间 |
+| `updated_at` | timestamptz | 修改时间，触发器维护 |
+
+**`public.admins`**：`github_name` 唯一（忽略大小写），`user_id` 可空；`is_admin()` 先认 `user_id`，再认 GitHub 用户名。
+
+**`public.reports`**：`command_id`、`reason`（`harm` / `useless`）、`note`、`reporter_name`、`status`（`open` / `done` / `dismissed`）、`handled_at`。
+
+**`public.bans`**：`github_name` 唯一（忽略大小写）、`reason`、`banned_by`。判断靠 `is_banned()`，管理员永远不算被封。
+
+权限口径：
+
+- 任何人不登录也能读 `public` 指令、能提交举报
+- `private` 只有作者看得见，写改删都要求 `auth.uid() = owner_id`
+- 被拉黑的人写 `visibility = 'public'` 会被 `with check` 拒掉，只能存私有
+- 举报、管理员名单、黑名单只有管理员能读；管理员另外拿到全部指令的读、改、删权限
+
+## 一键导入：服务端要配合
+
+网页是静态的，点「一键导入」时前端直接 POST 到本机 HanDeck 服务：
+
+```
+POST http://127.0.0.1:5202/api/community/import
+Content-Type: application/json
+```
+
+请求体：
+
+```json
+{
+  "source": "handeck-commands-hub",
+  "id": "指令 uuid",
+  "title": "一键清空回收站",
+  "description": "清空当前用户回收站，不再弹确认框。",
+  "os": "windows",
+  "env": "powershell",
+  "command": "Clear-RecycleBin -Force -ErrorAction SilentlyContinue",
+  "tags": ["清理", "磁盘"],
+  "author_name": "zephyr8568"
+}
+```
+
+响应，能解析 `ok` 就行：
+
+- 成功：`{"ok": true, "action_id": "act_xxx"}`
+- 失败：`{"ok": false, "error": "写不进 orderlist.json"}`，`error` 会原样弹给用户
+
+服务端要做四件事：
+
+1. **CORS**：回 `Access-Control-Allow-Origin` 给站点域名（`file://` 打开时是 `null`），放行 `POST` 和 `Content-Type`
+2. **预检**：处理 `OPTIONS`，并带上 `Access-Control-Allow-Private-Network: true`。Chrome 的私网访问校验会先发这个预检，不回就被拦
+3. **落盘**：校验 `env` / `os` / `command` 非空，写一张卡片进 `orderlist.json`，`action_id` 用指令 uuid 或内容 hash 都行
+4. **只监听 127.0.0.1**：这个口子等于允许网页往你家电脑塞命令，别开到 `0.0.0.0`，也不要跳过 `env` / `os` 校验
+
+FastAPI 参考（塞进现有 `server/main.py` 的 CORS 里一起管）：
+
+```python
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+
+@app.options("/api/community/import")
+def import_preflight():
+    return JSONResponse({}, headers={
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Allow-Private-Network": "true",
+    })
+
+@app.post("/api/community/import")
+def import_command(payload: dict):
+    if payload.get("os") not in ("windows", "linux", "mac"):
+        return JSONResponse({"ok": False, "error": "系统分类不对"})
+    if payload.get("env") not in ("cmd", "powershell"):
+        return JSONResponse({"ok": False, "error": "执行环境不对"})
+    if not (payload.get("command") or "").strip():
+        return JSONResponse({"ok": False, "error": "命令是空的"})
+    action_id = save_to_orderlist(payload)   # 你自己的落盘逻辑
+    return {"ok": True, "action_id": action_id}
+```
+
+前端拿到 200 之后会调一次 `increment_import`，把这个指令的 `import_count` +1；导入失败或者浏览器拦了跨域，计数不会动，所以「热门」等于真实导入量。
+
+连不上本机（没开 HanDeck、端口不对、浏览器拦截）时，按钮会提示「没连上本机 HanDeck」，用户可以点「复制」手动加，不影响浏览。
+
+## 数据库维护
+
+`supabase_init.sql` 末尾第 9 节备了几条现成 SQL，需要时单独选中执行：
+
+- 谁投得多（按作者统计公开 / 总数）
+- 最近 7 天每日新增
+- 标签使用排行
+- 导入榜（热门排序看的就是 `import_count`）、把被刷的计数清零
+- 清空标签兜底
+- 下架某个用户的全部内容
+- 待处理举报列表
+- 黑名单列表、手动拉黑 / 解除（`ban_user` 会顺手把已上架内容转私有）
+- 手动加管理员 / 把管理员的 `user_id` 对齐真实账号
+- 重建索引
 
 ## 提醒
 

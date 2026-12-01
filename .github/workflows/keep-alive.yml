@@ -15,14 +15,12 @@ jobs:
     steps:
       - name: 读取一行 commands
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY }}
+          # 站点用的是公开的 anon key（RLS 兜权限），所以这两个值可以直接写在仓库里；
+          # 换项目时用 Settings → Secrets and variables → Actions 覆盖，不用改文件。
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL || 'https://duzyglokycscfnfpwrlq.supabase.co' }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY || 'sb_publishable_cqKBYvB8kTj9holyZEHRyw__1j1w0wW' }}
         run: |
           set -euo pipefail
-          if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_ANON_KEY}" ]; then
-            echo "缺少 SUPABASE_URL / SUPABASE_ANON_KEY：请到仓库 Settings → Secrets and variables → Actions 里补上"
-            exit 1
-          fi
 
           url="${SUPABASE_URL%/}/rest/v1/commands?select=id&limit=1"
           code=$(curl -sS -o /tmp/keep_alive_body.txt -w '%{http_code}' \

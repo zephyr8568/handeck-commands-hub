@@ -1,0 +1,7 @@
+# 设计参考稿，不发布到站点
+demo/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini

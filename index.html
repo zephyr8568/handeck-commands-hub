@@ -5,241 +5,1222 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5F6F8">
 <title>指令社区 · HanDeck</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          miBg: '#F5F6F8',
-          miCard: '#FFFFFF',
-          miBorder: '#EAECEF',
-          miMain: '#191B1F',
-          miSub: '#868C98',
-          miBlue: '#0D84FF',
-          miOrange: '#FF6900',
-          miGreen: '#00B578',
-        },
-        boxShadow: {
-          mi: '0 4px 20px rgba(0,0,0,.032)',
-        },
-      },
-    },
-  };
-</script>
 <style>
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    background: #F5F6F8;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
-      'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  }
-  .cmd-text {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
-    white-space: pre-wrap;
-    word-break: break-all;
-  }
-  .hide-scroll-x::-webkit-scrollbar { height: 0; }
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-thumb { background: #DFE3E9; border-radius: 999px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  input:focus, textarea:focus, select:focus { outline: none; }
-  .toast-in { animation: toastIn .18s ease-out; }
-  @keyframes toastIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* ============================================================
+   1. 颜色与尺寸：只用这一套变量，别在别处写死色值
+   ============================================================ */
+:root {
+  --bg: #F5F6F8;
+  --bg-soft: #F2F4F7;
+  --surface: #FFFFFF;
+  --surface-hover: #FAFBFD;
+  --border: #EAECEF;
+  --border-strong: #D8DDE4;
+
+  --blue: #0D84FF;
+  --blue-hover: #0A6ED8;
+  --blue-soft: #E8F3FF;
+  --blue-soft-border: #D6E8FF;
+
+  --orange: #FF6900;
+  --orange-soft: #FFF3E6;
+  --green: #00B578;
+  --green-soft: #E5F7F3;
+  --red: #E5484D;
+  --red-soft: #FDEDED;
+  --violet: #7C5CFF;
+  --violet-soft: #F1EDFF;
+  --teal: #0D9488;
+  --teal-soft: #E6F7F5;
+
+  --text: #191B1F;
+  --text-sub: #6B7280;
+  --text-mute: #9AA1AC;
+
+  --code-bg: #F3F5F8;
+  --code-border: #E6EAF0;
+  --code-text: #1E293B;
+
+  --radius-lg: 16px;
+  --radius-md: 11px;
+  --radius-sm: 9px;
+
+  --shadow: 0 1px 2px rgba(15, 23, 42, .04);
+  --shadow-hover: 0 6px 18px rgba(15, 23, 42, .07);
+
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+}
+
+* , *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+input, textarea, select, button { font-family: inherit; }
+input, textarea, select { color: inherit; outline: none; }
+pre { margin: 0; }
+img { display: block; }
+.hidden { display: none !important; }
+.muted { color: var(--text-mute); }
+.tabnum { font-variant-numeric: tabular-nums; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #DFE3E9; border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ============================================================
+   2. 顶栏
+   ============================================================ */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.navbar-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 22px;
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-logo {
+  width: 34px; height: 34px;
+  border-radius: 11px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow: 0 2px 8px rgba(13, 132, 255, .25);
+}
+.brand-title { display: block; font-size: 15px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+.brand-subtitle { display: block; font-size: 11.5px; color: var(--text-mute); line-height: 1.3; }
+
+.nav-tabs { display: flex; align-items: center; gap: 4px; }
+.tab-btn {
+  height: 32px; padding: 0 13px;
+  border-radius: 999px;
+  font-size: 13px; font-weight: 600;
+  color: var(--text-sub);
+  white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease;
+}
+.tab-btn:hover { background: var(--bg-soft); color: var(--text); }
+.tab-btn.is-active { background: var(--blue-soft); color: var(--blue); }
+
+.navbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.btn-github {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 34px; padding: 0 15px;
+  border-radius: 999px;
+  background: #181B20;
+  color: #fff;
+  font-size: 13px; font-weight: 600;
+  transition: background-color .15s ease;
+}
+.btn-github:hover { background: #272C35; }
+.btn-github:disabled { opacity: .5; }
+.user-chip { display: flex; align-items: center; gap: 9px; }
+.user-chip img { width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--border); object-fit: cover; }
+.user-chip .user-name { font-size: 12.5px; font-weight: 600; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn-logout {
+  height: 30px; padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px; font-weight: 600;
+  color: var(--text-sub);
+}
+.btn-logout:hover { color: var(--text); border-color: var(--border-strong); }
+
+/* ============================================================
+   3. 主体骨架：左筛选栏 + 右内容栏
+   ============================================================ */
+.container { max-width: 1280px; margin: 0 auto; padding: 20px 22px 96px; }
+.layout { display: flex; align-items: flex-start; gap: 18px; }
+.sidebar { width: 246px; flex: 0 0 246px; display: flex; flex-direction: column; gap: 12px; }
+.main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+
+.banner { margin-bottom: 14px; }
+.banner-inner {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  font-size: 12.5px; line-height: 1.55;
+  border: 1px solid var(--blue-soft-border);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.banner-inner.is-error { border-color: #F5D2D2; background: var(--red-soft); color: var(--red); }
+
+.sidebar-group { display: flex; flex-direction: column; gap: 12px; }
+
+/* 左侧筛选卡片 */
+.filter-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 13px 13px 11px;
+  box-shadow: var(--shadow);
+}
+.filter-title {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 0 7px;
+  font-size: 12.5px; font-weight: 700;
+  color: var(--text);
+}
+.filter-title-act { font-size: 11.5px; font-weight: 600; color: var(--blue); }
+.filter-title-act:hover { color: var(--blue-hover); }
+.filter-list { display: flex; flex-direction: column; gap: 1px; }
+
+.filter-row {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%;
+  padding: 6px 7px;
+  border-radius: 8px;
+  font-size: 12.5px; font-weight: 500;
+  color: var(--text-sub);
+  text-align: left;
+  transition: background-color .13s ease, color .13s ease;
+}
+.filter-row:hover { background: var(--bg-soft); color: var(--text); }
+.filter-row.is-active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+.filter-row .row-icon { width: 15px; height: 15px; flex: none; opacity: .9; }
+.filter-row .row-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.filter-count { font-size: 11px; color: var(--text-mute); font-variant-numeric: tabular-nums; }
+.filter-row.is-active .filter-count { color: var(--blue); }
+
+.filter-check {
+  width: 15px; height: 15px;
+  border-radius: 5px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  display: grid; place-items: center;
+  flex: none;
+  color: transparent;
+}
+.filter-check svg { width: 10px; height: 10px; }
+.filter-row.is-active .filter-check { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.selected-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.selected-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 22px; padding: 0 4px 0 8px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 11px; font-weight: 600;
+}
+.selected-chip button { width: 16px; height: 16px; border-radius: 999px; display: grid; place-items: center; }
+.selected-chip button:hover { background: rgba(13, 132, 255, .16); }
+.selected-chip svg { width: 10px; height: 10px; }
+
+.sidebar-reset {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  font-size: 12.5px; font-weight: 600;
+  color: var(--text-mute);
+  transition: background-color .15s ease, color .15s ease;
+}
+.sidebar-reset:hover { color: var(--blue); background: var(--blue-soft); }
+.sidebar-reset svg { width: 13px; height: 13px; }
+
+/* ============================================================
+   4. 搜索与排序卡片
+   ============================================================ */
+.search-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 13px;
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 11px;
+}
+.search-box { position: relative; display: flex; align-items: center; }
+.search-box > svg {
+  position: absolute; left: 12px;
+  width: 17px; height: 17px;
+  color: var(--text-mute);
+  pointer-events: none;
+}
+.search-input {
+  width: 100%; height: 40px;
+  padding: 0 40px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 13.5px;
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.search-input::placeholder { color: var(--text-mute); }
+.search-input:focus { background: var(--surface); border-color: var(--blue); box-shadow: 0 0 0 3px rgba(13, 132, 255, .12); }
+.search-clear {
+  position: absolute; right: 8px;
+  width: 24px; height: 24px;
+  border-radius: 999px;
+  display: grid; place-items: center;
+  background: var(--bg-soft);
+  color: var(--text-sub);
+}
+.search-clear:hover { color: var(--text); }
+.search-clear svg { width: 12px; height: 12px; }
+
+.controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.controls-left { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+.sort-group { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-mute); }
+.sort-pills {
+  display: inline-flex; gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.sort-btn {
+  height: 26px; padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px; font-weight: 600;
+  color: var(--text-sub);
+  transition: background-color .15s ease, color .15s ease;
+}
+.sort-btn.is-active { background: var(--blue); color: #fff; }
+.result-count { font-size: 12.5px; color: var(--text-mute); font-variant-numeric: tabular-nums; }
+.controls-right { display: flex; align-items: center; gap: 8px; }
+.btn-refresh {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 30px; padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px; font-weight: 600;
+  color: var(--text-sub);
+}
+.btn-refresh:hover { border-color: var(--border-strong); color: var(--text); background: var(--bg); }
+.btn-refresh svg { width: 13px; height: 13px; }
+
+/* ============================================================
+   5. 指令卡片：一行三个
+   ============================================================ */
+.card-grid { display: grid; gap: 13px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1180px) { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 780px) { .card-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.cmd-card {
+  display: flex; flex-direction: column; gap: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 13px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.cmd-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-hover); }
+
+.cmd-head { display: flex; align-items: flex-start; gap: 9px; }
+.cmd-icon {
+  width: 38px; height: 38px;
+  border-radius: 11px;
+  display: grid; place-items: center;
+  flex: none;
+  border: 1px solid rgba(15, 23, 42, .05);
+}
+.cmd-icon svg { width: 19px; height: 19px; }
+.tone-blue { background: var(--blue-soft); color: var(--blue); }
+.tone-orange { background: var(--orange-soft); color: var(--orange); }
+.tone-green { background: var(--green-soft); color: var(--green); }
+.tone-rose { background: var(--red-soft); color: var(--red); }
+.tone-violet { background: var(--violet-soft); color: var(--violet); }
+.tone-teal { background: var(--teal-soft); color: var(--teal); }
+
+.cmd-headtext { min-width: 0; flex: 1; }
+.cmd-title {
+  margin: 0;
+  font-size: 14px; font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cmd-by { margin: 3px 0 0; font-size: 11.5px; color: var(--text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmd-desc {
+  margin: 0;
+  font-size: 12.5px; line-height: 1.55; color: var(--text-sub);
+  overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: 39px;
+}
+.code-preview {
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  min-height: 49px;
+  font-family: var(--mono);
+  font-size: 11.5px; line-height: 1.5;
+  color: var(--code-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cmd-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 21px; padding: 0 8px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: #526071;
+  font-size: 11px; font-weight: 600;
+  white-space: nowrap;
+}
+.tag svg { width: 11px; height: 11px; }
+.tag-os { background: var(--blue-soft); color: var(--blue); }
+.tag-env { background: var(--orange-soft); color: var(--orange); }
+.tag-live { background: var(--green-soft); color: var(--green); }
+.tag-private { background: var(--bg-soft); color: var(--text-mute); }
+.tag-warn { background: var(--red-soft); color: var(--red); }
+
+.cmd-foot {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--bg);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap;
+}
+.cmd-stats { display: flex; align-items: center; gap: 9px; font-size: 11.5px; color: var(--text-mute); font-variant-numeric: tabular-nums; }
+.cmd-stats span { display: inline-flex; align-items: center; gap: 4px; }
+.cmd-stats svg { width: 12px; height: 12px; }
+.cmd-actions { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+
+.btn-sm {
+  height: 27px; padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 11.5px; font-weight: 600;
+  color: var(--text-sub);
+  transition: border-color .13s ease, color .13s ease, background-color .13s ease;
+}
+.btn-sm:hover { border-color: var(--border-strong); color: var(--text); background: var(--bg); }
+.btn-sm:disabled { opacity: .55; cursor: default; }
+.btn-sm.is-danger { border-color: #F5D2D2; background: var(--red-soft); color: var(--red); }
+.btn-sm.is-danger:hover { background: #FBE2E2; color: var(--red); }
+.btn-sm.is-live { background: var(--bg-soft); border-color: transparent; color: var(--text-sub); }
+.btn-sm.is-publish { background: var(--green); border-color: var(--green); color: #fff; }
+.btn-sm.is-publish:hover { background: #00A06A; color: #fff; }
+
+.btn-import {
+  height: 27px; padding: 0 12px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 11.5px; font-weight: 600;
+  white-space: nowrap;
+  transition: background-color .15s ease;
+}
+.btn-import:hover { background: var(--blue-hover); }
+.btn-import:disabled { opacity: .7; cursor: default; }
+
+/* 列表空洞 */
+.state-block {
+  grid-column: 1 / -1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 46px 20px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.state-block p { margin: 0; font-size: 13px; color: var(--text-mute); }
+.state-block p + p { margin-top: 5px; font-size: 12px; color: var(--text-mute); opacity: .8; }
+
+/* ============================================================
+   6. 分页
+   ============================================================ */
+.pager {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+  padding: 4px 0 8px;
+}
+.pager-info { font-size: 12.5px; color: var(--text-mute); font-variant-numeric: tabular-nums; }
+.pager-right { display: flex; align-items: center; gap: 7px; }
+.pager-select {
+  height: 30px; padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px; color: var(--text-sub);
+}
+.pager-btn {
+  height: 30px; padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12px; font-weight: 600;
+  color: var(--text-sub);
+}
+.pager-btn:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text); }
+.pager-btn:disabled { opacity: .4; cursor: default; }
+
+/* ============================================================
+   7. 我的投稿 / 管理
+   ============================================================ */
+.section-head { display: flex; align-items: baseline; gap: 9px; }
+.section-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.section-head .hint { font-size: 12px; color: var(--text-mute); }
+
+.mine-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mine-top p { margin: 0; font-size: 12.5px; color: var(--text-mute); }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 34px; padding: 0 15px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 13px; font-weight: 600;
+  white-space: nowrap;
+}
+.btn-primary:hover { background: var(--blue-hover); }
+.btn-primary:disabled { opacity: .6; cursor: default; }
+
+.notice {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
+  border: 1px solid #F5D2D2;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 12.5px; line-height: 1.55;
+}
+.notice svg { width: 14px; height: 14px; flex: none; margin-top: 2px; }
+
+.admin-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 1000px) { .admin-layout { grid-template-columns: minmax(0, 1fr); } }
+.stack { display: flex; flex-direction: column; gap: 11px; }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 11px;
+}
+.admin-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+.admin-item .admin-name { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-item .admin-note { font-size: 11.5px; color: var(--text-mute); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-item .admin-self { font-size: 11.5px; color: var(--text-mute); flex: none; }
+
+.report-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 13px;
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 9px;
+}
+.report-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.report-head h3 { margin: 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.report-meta { margin: 3px 0 0; font-size: 11.5px; color: var(--text-mute); }
+.report-note { margin: 0; font-size: 12.5px; color: var(--text-sub); line-height: 1.55; overflow-wrap: anywhere; }
+.report-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+
+/* ============================================================
+   8. 表单 / 弹层
+   ============================================================ */
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field > label { font-size: 12px; color: var(--text-mute); }
+.input, .textarea, .select {
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 13.5px;
+  padding: 0 12px;
+  height: 40px;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.textarea { height: auto; padding: 10px 12px; line-height: 1.55; resize: vertical; }
+.input:focus, .textarea:focus, .select:focus { background: var(--surface); border-color: var(--blue); box-shadow: 0 0 0 3px rgba(13, 132, 255, .12); }
+.input::placeholder, .textarea::placeholder { color: var(--text-mute); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-error { margin: 0; font-size: 12px; color: var(--red); }
+.form-tip { margin: 0; font-size: 11.5px; color: var(--text-mute); }
+
+.tag-box {
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+  cursor: text;
+}
+.tag-box input { flex: 1; min-width: 110px; height: 24px; border: 0; background: transparent; font-size: 13px; }
+.tag-box .form-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 22px; padding: 0 4px 0 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 11.5px; color: var(--text-sub);
+}
+.tag-box .form-tag button { width: 16px; height: 16px; border-radius: 999px; display: grid; place-items: center; }
+.tag-box .form-tag button:hover { background: var(--bg-soft); }
+.tag-box .form-tag svg { width: 10px; height: 10px; }
+
+.pill-group { display: flex; gap: 7px; flex-wrap: wrap; }
+.pill-btn {
+  height: 34px; padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12.5px; font-weight: 600;
+  color: var(--text-sub);
+  white-space: nowrap;
+  flex: none;
+}
+.pill-btn:hover { border-color: var(--border-strong); color: var(--text); }
+.pill-btn.is-active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.pill-btn:disabled { opacity: .45; cursor: default; }
+.pill-btn.is-danger { border-color: #F5D2D2; background: var(--red-soft); color: var(--red); }
+
+/* 详情弹层：比其他弹层低一层，从详情里点「编辑」时编辑器要盖在上面 */
+.modal-mask.detail-mask { z-index: 55; }
+.detail-card { max-width: 720px; }
+.detail-head { display: flex; align-items: flex-start; gap: 11px; }
+.detail-headtext { min-width: 0; flex: 1; }
+.detail-title { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.detail-sub { margin: 4px 0 0; font-size: 12px; color: var(--text-mute); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.detail-sub span { display: inline-flex; align-items: center; gap: 4px; }
+.detail-sub svg { width: 12px; height: 12px; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.detail-desc { margin: 0; font-size: 13px; line-height: 1.65; color: var(--text-sub); white-space: pre-wrap; overflow-wrap: anywhere; }
+.detail-block { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.detail-block-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.detail-block-head span { font-size: 12px; color: var(--text-mute); }
+.detail-cmd {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--code-border);
+  background: var(--code-bg);
+  font-family: var(--mono);
+  font-size: 12.5px; line-height: 1.65;
+  color: var(--code-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 44vh;
+  overflow-y: auto;
+}
+.detail-foot {
+  display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex-wrap: wrap;
+  border-top: 1px solid var(--bg);
+  padding-top: 11px;
+}
+
+.modal-mask {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(25, 27, 31, .42);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 0;
+}
+@media (min-width: 640px) { .modal-mask { align-items: center; padding: 20px; } }
+.modal-card {
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: 18px 18px 0 0;
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 13px;
+}
+@media (max-width: 639px) { .modal-card { padding-bottom: calc(16px + env(safe-area-inset-bottom)); } }
+@media (min-width: 640px) { .modal-card { border-radius: 18px; box-shadow: 0 18px 48px rgba(15, 23, 42, .18); } }
+.modal-card.is-narrow { max-width: 460px; }
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.modal-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.modal-head p { margin: 2px 0 0; font-size: 12px; color: var(--text-mute); }
+.icon-btn {
+  width: 30px; height: 30px;
+  border-radius: 999px;
+  display: grid; place-items: center;
+  color: var(--text-sub);
+  flex: none;
+}
+.icon-btn:hover { background: var(--bg-soft); color: var(--text); }
+.icon-btn svg { width: 14px; height: 14px; }
+.modal-actions { display: flex; gap: 9px; }
+.modal-actions > * { flex: 1; }
+.btn-outline {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 40px; padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13.5px; font-weight: 600;
+  color: var(--text-sub);
+}
+.btn-outline:hover { border-color: var(--border-strong); color: var(--text); }
+.btn-solid {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 40px; padding: 0 14px;
+  border-radius: var(--radius-md);
+  background: var(--blue);
+  color: #fff;
+  font-size: 13.5px; font-weight: 600;
+}
+.btn-solid:hover { background: var(--blue-hover); }
+.btn-solid:disabled { opacity: .6; cursor: default; }
+
+/* 标签选择器 */
+.tag-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  max-height: 44vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.picker-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 7px;
+  border-radius: 8px;
+  font-size: 12.5px; font-weight: 500;
+  color: var(--text-sub);
+  text-align: left;
+}
+.picker-item:hover { background: var(--bg-soft); color: var(--text); }
+.picker-item.is-active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+.picker-item .row-icon { width: 15px; height: 15px; flex: none; }
+.picker-item .row-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker-item.is-active .filter-check { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+/* ============================================================
+   9. 页脚 / toast
+   ============================================================ */
+.site-footer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: rgba(255, 255, 255, .95);
+  border-top: 1px solid var(--border);
+}
+.site-footer p {
+  max-width: 1280px; margin: 0 auto;
+  padding: 8px 22px;
+  font-size: 11.5px; line-height: 1.5;
+  color: var(--text-mute);
+  text-align: center;
+}
+.toast {
+  position: fixed; left: 50%; bottom: 72px; z-index: 70;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  pointer-events: none;
+}
+.toast > div {
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: #191B1F;
+  color: #fff;
+  font-size: 12.5px;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .18);
+  animation: toastIn .18s ease-out;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ============================================================
+   10. 窄屏
+   ============================================================ */
+@media (max-width: 900px) {
+  .layout { flex-direction: column; }
+  .sidebar { width: 100%; flex: none; display: block; }
+  .sidebar-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); align-items: start; }
+  .sidebar-group .filter-card--tags { grid-column: 1 / -1; }
+  .sidebar-reset { width: 100%; }
+  .sidebar #filter-tag { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 6px; }
+}
+@media (max-width: 720px) {
+  .navbar-inner { padding: 0 14px; gap: 12px; min-height: 58px; flex-wrap: wrap; }
+  .brand-subtitle { display: none; }
+  .nav-tabs { order: 3; width: 100%; padding-bottom: 8px; overflow-x: auto; }
+  .container { padding: 14px 14px 92px; }
+  .controls-right { width: 100%; }
+}
 </style>
 </head>
-<body class="bg-miBg text-miMain min-h-screen antialiased">
+<body>
 
 <!-- ============ 顶栏 ============ -->
-<header class="sticky top-0 z-30 bg-miCard/95 border-b border-miBorder">
-  <div class="mx-auto max-w-6xl px-4">
-    <div class="h-14 flex items-center gap-3">
-      <div class="w-8 h-8 rounded-2xl bg-miBlue text-white flex items-center justify-center text-[15px] font-bold select-none">指</div>
-      <div class="min-w-0">
-        <h1 class="text-[15px] font-semibold leading-tight">指令社区</h1>
-        <p class="text-[11px] text-miSub leading-tight">HanDeck · 命令分享</p>
-      </div>
+<header class="navbar">
+  <div class="navbar-inner">
+    <a class="brand" href="./" aria-label="指令社区首页">
+      <span class="brand-logo">指</span>
+      <span class="brand-text">
+        <span class="brand-title">指令社区</span>
+        <span class="brand-subtitle">HanDeck · 命令分享</span>
+      </span>
+    </a>
 
-      <div class="ml-auto flex items-center gap-2">
-        <button id="login-btn"
-          class="h-9 px-3.5 rounded-full bg-miMain text-white text-[13px] font-medium active:scale-95 transition duration-100 ease-out">
-          GitHub 登录
-        </button>
-        <div id="user-chip" class="hidden items-center gap-2 pl-1">
-          <img id="user-avatar" alt="" class="w-8 h-8 rounded-full border border-miBorder object-cover">
-          <span id="user-name" class="text-[13px] font-medium max-w-[110px] truncate"></span>
-          <button id="logout-btn"
-            class="h-8 px-3 rounded-full border border-miBorder text-[12px] text-miSub active:scale-95 transition duration-100 ease-out">
-            退出
-          </button>
-        </div>
+    <nav class="nav-tabs" aria-label="主导航">
+      <button type="button" class="tab-btn is-active" data-tab="feed">指令广场</button>
+      <button type="button" class="tab-btn hidden" data-tab="mine">我的投稿</button>
+      <button type="button" class="tab-btn hidden" data-tab="admin">管理</button>
+    </nav>
+
+    <div class="navbar-right">
+      <button id="login-btn" type="button" class="btn-github">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+        <span>GitHub 登录</span>
+      </button>
+      <div id="user-chip" class="user-chip hidden">
+        <img id="user-avatar" alt="">
+        <span id="user-name" class="user-name"></span>
+        <button id="logout-btn" type="button" class="btn-logout">退出</button>
       </div>
     </div>
-
-    <nav class="flex items-center gap-2 pb-2 overflow-x-auto hide-scroll-x">
-      <button data-tab="feed"
-        class="tab-btn h-8 px-3.5 rounded-full text-[13px] font-medium bg-miBlue text-white whitespace-nowrap transition duration-100 ease-out">
-        指令广场
-      </button>
-      <button data-tab="mine"
-        class="tab-btn hidden h-8 px-3.5 rounded-full text-[13px] font-medium bg-miCard border border-miBorder text-miSub whitespace-nowrap transition duration-100 ease-out">
-        我的投稿
-      </button>
-    </nav>
   </div>
 </header>
 
 <!-- ============ 主体 ============ -->
-<main class="mx-auto max-w-6xl px-4 pt-3 pb-28">
+<main class="container">
 
-  <div id="banner" class="hidden mb-3"></div>
+  <div id="banner" class="banner hidden"></div>
 
-  <!-- 广场 -->
-  <section id="view-feed">
-    <div class="flex items-center gap-2 mb-3 flex-wrap" id="filter-os"></div>
-    <div class="flex items-center gap-2 mb-3 flex-wrap" id="filter-env"></div>
-    <div class="flex items-center justify-between mb-3">
-      <p id="feed-count" class="text-[12px] text-miSub"></p>
-      <button id="refresh-btn"
-        class="h-8 px-3 rounded-full bg-miCard border border-miBorder text-[12px] text-miSub active:scale-95 transition duration-100 ease-out">
-        刷新
-      </button>
-    </div>
-    <div id="feed" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3"></div>
-  </section>
+  <div class="layout" id="layout">
 
-  <!-- 我的投稿 -->
-  <section id="view-mine" class="hidden">
-    <div class="flex items-center justify-between mb-3">
-      <p class="text-[13px] text-miSub">自己的指令默认私有，上架后才会出现在广场</p>
-      <button id="new-btn"
-        class="h-9 px-4 rounded-full bg-miBlue text-white text-[13px] font-medium active:scale-95 transition duration-100 ease-out">
-        新建指令
-      </button>
-    </div>
-    <div id="mine" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3"></div>
-  </section>
+    <!-- 左侧筛选 -->
+    <aside class="sidebar" id="sidebar">
+      <div id="sidebar-feed" class="sidebar-group">
+        <section class="filter-card">
+          <h2 class="filter-title"><span>系统</span></h2>
+          <div class="filter-list" id="filter-os"></div>
+        </section>
+
+        <section class="filter-card">
+          <h2 class="filter-title"><span>执行环境</span></h2>
+          <div class="filter-list" id="filter-env"></div>
+        </section>
+
+        <section class="filter-card filter-card--tags">
+          <h2 class="filter-title">
+            <span>标签</span>
+            <button type="button" class="filter-title-act" id="tag-more-btn">更多标签</button>
+          </h2>
+          <div class="selected-strip" id="tag-selected"></div>
+          <div class="filter-list" id="filter-tag"></div>
+        </section>
+
+        <button type="button" class="sidebar-reset" id="reset-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span>重置所有筛选</span>
+        </button>
+      </div>
+
+      <div id="sidebar-mine" class="sidebar-group hidden">
+        <section class="filter-card">
+          <h2 class="filter-title"><span>状态</span></h2>
+          <div class="filter-list" id="mine-filter"></div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- 右内容 -->
+    <section class="main-col">
+
+      <!-- 搜索 + 排序 -->
+      <div class="search-card" id="search-card">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/></svg>
+          <input id="search-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off"
+            class="search-input" placeholder="搜指令名、介绍、标签或投稿人">
+          <button id="search-clear" type="button" class="search-clear hidden" aria-label="清空搜索">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="controls">
+          <div class="controls-left">
+            <div class="sort-group">
+              <span>排序</span>
+              <div class="sort-pills">
+                <button type="button" data-sort="new" class="sort-btn is-active">最新</button>
+                <button type="button" data-sort="hot" class="sort-btn">热门</button>
+              </div>
+            </div>
+            <span id="feed-count" class="result-count"></span>
+          </div>
+          <div class="controls-right">
+            <button type="button" id="refresh-btn" class="btn-refresh">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+              <span>刷新</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 广场 -->
+      <section id="view-feed">
+        <div id="feed" class="card-grid"></div>
+        <div id="feed-pager"></div>
+      </section>
+
+      <!-- 我的投稿 -->
+      <section id="view-mine" class="hidden">
+        <div class="stack" style="gap:13px">
+          <div id="banned-note" class="notice hidden">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            <span>当前账号被限制上架，可以先存私有指令，管理员解除后就能公开。</span>
+          </div>
+          <div class="mine-top">
+            <p>自己的指令默认私有，上架后才会出现在广场</p>
+            <button type="button" id="new-btn" class="btn-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              <span>新建指令</span>
+            </button>
+          </div>
+          <div id="mine" class="card-grid"></div>
+          <div id="mine-pager"></div>
+        </div>
+      </section>
+
+      <!-- 管理 -->
+      <section id="view-admin" class="hidden">
+        <div class="admin-layout">
+          <div class="stack">
+            <div class="section-head">
+              <h2>举报队列</h2>
+              <span id="report-count" class="hint"></span>
+            </div>
+            <div id="report-list" class="stack"></div>
+          </div>
+
+          <div class="stack">
+            <div class="section-head">
+              <h2>管理员</h2>
+              <span class="hint">对得上 GitHub 用户名就生效</span>
+            </div>
+            <div class="panel">
+              <div style="display:flex; gap:8px">
+                <input id="admin-name-input" class="input" autocomplete="off" placeholder="GitHub 用户名" maxlength="39">
+                <button id="admin-add-btn" type="button" class="btn-primary">添加</button>
+              </div>
+              <p id="admin-error" class="form-error hidden"></p>
+              <div id="admin-list" class="stack" style="gap:6px"></div>
+            </div>
+
+            <div class="section-head">
+              <h2>黑名单</h2>
+              <span class="hint">被拉黑的人不能上架</span>
+            </div>
+            <div class="panel">
+              <div style="display:flex; gap:8px">
+                <input id="ban-name-input" class="input" autocomplete="off" placeholder="GitHub 用户名" maxlength="39">
+                <button id="ban-add-btn" type="button" class="pill-btn is-danger" style="height:40px">拉黑</button>
+              </div>
+              <input id="ban-reason-input" class="input" autocomplete="off" placeholder="原因（选填）" maxlength="200">
+              <p id="ban-error" class="form-error hidden"></p>
+              <div id="ban-list" class="stack" style="gap:6px"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </section>
+  </div>
 </main>
 
 <!-- ============ 底部固定提示 ============ -->
-<footer class="fixed bottom-0 left-0 right-0 z-20 bg-miCard/95 border-t border-miBorder">
-  <p class="mx-auto max-w-6xl px-4 py-2.5 text-[11px] leading-snug text-miSub text-center">
-    这里只是别人写的命令文本，导入后会真的在你电脑上执行，看懂了再用
-  </p>
+<footer class="site-footer">
+  <p>这里只是别人写的命令文本，导入后会真的在你电脑上执行，看懂了再用</p>
 </footer>
 
-<!-- ============ 编辑弹层 ============ -->
-<div id="modal" class="hidden fixed inset-0 z-40 bg-miMain/40 flex items-end sm:items-center justify-center">
-  <div class="w-full sm:max-w-lg bg-miCard rounded-t-[22px] sm:rounded-[22px] max-h-[92vh] overflow-y-auto">
-    <div class="flex items-center justify-between px-4 pt-4 pb-2">
-      <h2 id="modal-title" class="text-[15px] font-semibold">新建指令</h2>
-      <button id="modal-close"
-        class="w-8 h-8 rounded-full flex items-center justify-center text-miSub hover:bg-miBg active:scale-90 transition duration-100 ease-out">✕</button>
+<!-- ============ 标签多选弹层 ============ -->
+<div id="tag-modal" class="modal-mask hidden">
+  <div class="modal-card is-narrow">
+    <div class="modal-head">
+      <div>
+        <h2>选择标签</h2>
+        <p>选了几个就按「命中其中任意一个」筛</p>
+      </div>
+      <button id="tag-modal-close" type="button" class="icon-btn" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
     </div>
 
-    <form id="form" class="px-4 pb-4 space-y-3">
-      <div>
-        <label class="block text-[12px] text-miSub mb-1">指令名</label>
-        <input id="f-title" maxlength="80" placeholder="例如：一键清空回收站"
-          class="w-full h-11 px-3.5 rounded-2xl bg-miBg border border-miBorder text-[14px]">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/></svg>
+      <input id="tag-search" type="text" autocomplete="off" class="search-input" placeholder="搜索标签">
+    </div>
+
+    <div id="tag-picker" class="tag-picker"></div>
+    <p id="tag-picker-empty" class="form-tip hidden">没有匹配的标签</p>
+
+    <div class="modal-actions">
+      <button id="tag-clear" type="button" class="btn-outline">清空已选</button>
+      <button id="tag-done" type="button" class="btn-solid">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 编辑弹层 ============ -->
+<div id="modal" class="modal-mask hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div><h2 id="modal-title">新建指令</h2></div>
+      <button id="modal-close" type="button" class="icon-btn" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <form id="form" style="display:flex; flex-direction:column; gap:13px">
+      <div class="field">
+        <label for="f-title">指令名</label>
+        <input id="f-title" class="input" maxlength="80" placeholder="例如：一键清空回收站">
       </div>
 
-      <div>
-        <label class="block text-[12px] text-miSub mb-1">功能介绍</label>
-        <textarea id="f-desc" rows="3" maxlength="600" placeholder="说清楚它做什么、会改什么，别让人猜"
-          class="w-full px-3.5 py-2.5 rounded-2xl bg-miBg border border-miBorder text-[14px] resize-none"></textarea>
+      <div class="field">
+        <label for="f-desc">功能介绍</label>
+        <textarea id="f-desc" class="textarea" rows="3" maxlength="600" placeholder="说清楚它做什么、会改什么"></textarea>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-[12px] text-miSub mb-1">系统</label>
-          <select id="f-os" class="w-full h-11 px-3 rounded-2xl bg-miBg border border-miBorder text-[14px]">
+      <div class="field-row">
+        <div class="field">
+          <label for="f-os">系统</label>
+          <select id="f-os" class="select">
             <option value="windows">Windows</option>
             <option value="linux">Linux</option>
             <option value="mac">macOS</option>
           </select>
         </div>
-        <div>
-          <label class="block text-[12px] text-miSub mb-1">执行环境</label>
-          <select id="f-env" class="w-full h-11 px-3 rounded-2xl bg-miBg border border-miBorder text-[14px]">
+        <div class="field">
+          <label for="f-env">执行环境</label>
+          <select id="f-env" class="select">
             <option value="cmd">cmd</option>
             <option value="powershell">PowerShell</option>
           </select>
         </div>
       </div>
 
-      <div>
-        <label class="block text-[12px] text-miSub mb-1">导入命令 / JSON 文本</label>
-        <textarea id="f-cmd" rows="6" spellcheck="false" placeholder="粘贴命令原文"
-          class="w-full px-3.5 py-2.5 rounded-2xl bg-miBg border border-miBorder text-[13px] resize-y cmd-text"></textarea>
+      <div class="field">
+        <label for="f-cmd">导入命令 / JSON 文本</label>
+        <textarea id="f-cmd" class="textarea" rows="6" spellcheck="false" placeholder="粘贴命令原文"
+          style="font-family:var(--mono); font-size:12.5px"></textarea>
       </div>
 
-      <div>
-        <label class="block text-[12px] text-miSub mb-1">可见性</label>
-        <div class="flex gap-2">
-          <button type="button" data-vis="private"
-            class="vis-btn h-9 px-4 rounded-full border border-miBorder bg-miBg text-[13px]">私有</button>
-          <button type="button" data-vis="public"
-            class="vis-btn h-9 px-4 rounded-full border border-miBorder bg-miCard text-miSub text-[13px]">公开</button>
+      <div class="field">
+        <label for="tag-input">标签（最多 6 个，回车添加）</label>
+        <div id="tag-box" class="tag-box">
+          <input id="tag-input" maxlength="20" placeholder="例如：清理、网络">
         </div>
       </div>
 
-      <p id="form-error" class="hidden text-[12px] text-red-500"></p>
+      <div class="field">
+        <span style="font-size:12px; color:var(--text-mute)">可见性</span>
+        <div class="pill-group">
+          <button type="button" data-vis="private" class="pill-btn vis-btn is-active">私有</button>
+          <button type="button" data-vis="public" class="pill-btn vis-btn">公开</button>
+        </div>
+      </div>
 
-      <div class="flex gap-2 pt-1">
-        <button type="button" id="modal-cancel"
-          class="flex-1 h-11 rounded-2xl border border-miBorder text-[14px] text-miSub active:scale-[0.98] transition duration-100 ease-out">
-          取消
-        </button>
-        <button type="submit" id="save-btn"
-          class="flex-1 h-11 rounded-2xl bg-miBlue text-white text-[14px] font-medium active:scale-[0.98] transition duration-100 ease-out">
-          保存
-        </button>
+      <p id="form-error" class="form-error hidden"></p>
+
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel" class="btn-outline">取消</button>
+        <button type="submit" id="save-btn" class="btn-solid">保存</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- ============ Toast ============ -->
-<div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-16 z-50 max-w-[90vw]">
-  <div class="toast-in px-4 py-2 rounded-full bg-miMain text-white text-[13px] shadow-mi whitespace-nowrap">
-    <span id="toast-text"></span>
+<!-- ============ 举报弹层 ============ -->
+<div id="report-modal" class="modal-mask hidden">
+  <div class="modal-card is-narrow">
+    <div class="modal-head">
+      <div>
+        <h2>举报这条指令</h2>
+        <p id="report-target"></p>
+      </div>
+      <button id="report-close" type="button" class="icon-btn" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <span style="font-size:12px; color:var(--text-mute)">举报理由</span>
+      <div class="pill-group">
+        <button type="button" data-reason="harm" class="pill-btn reason-btn">有危害</button>
+        <button type="button" data-reason="useless" class="pill-btn reason-btn">无意义</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="report-note">备注（选填）</label>
+      <textarea id="report-note" class="textarea" rows="3" maxlength="500" placeholder="说说哪里有问题"></textarea>
+    </div>
+
+    <p id="report-error" class="form-error hidden"></p>
+
+    <div class="modal-actions">
+      <button type="button" id="report-cancel" class="btn-outline">取消</button>
+      <button type="button" id="report-submit" class="btn-solid">提交举报</button>
+    </div>
   </div>
 </div>
 
+<!-- ============ 指令详情弹层 ============ -->
+<div id="detail-modal" class="modal-mask detail-mask hidden">
+  <div class="modal-card detail-card">
+    <div id="detail-body" style="display:flex; flex-direction:column; gap:13px"></div>
+  </div>
+</div>
+
+<!-- ============ Toast ============ -->
+<div id="toast" class="toast hidden">
+  <div><span id="toast-text"></span></div>
+</div>
+
+<script src="./assets/icons.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+  // 加 ?demo=1 走内存假数据（dev/mock-supabase.js），正式站不受影响
+  if (/[?&]demo=1/.test(location.search)) {
+    document.write('<script src="./dev/mock-supabase.js"><\/script>');
+  }
+</script>
+<script>
 /* ============================================================
-   配置：这三行改成你自己的值，其余不用动
+   配置：这两行改成你自己的值，其余不用动
    ============================================================ */
 const CONFIG = {
-  SUPABASE_URL: 'https://YOUR-PROJECT-REF.supabase.co',
+  SUPABASE_URL: 'https://duzyglokycscfnfpwrlq.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_cqKBYvB8kTj9holyZEHRyw__1j1w0wW',
-  REPORT_EMAIL: 'your-email@example.com',
+  // 一键导入打到的本机 HanDeck 服务，端口跟着服务端走
+  LOCAL_IMPORT_URL: 'http://127.0.0.1:5202/api/community/import',
 };
+
+const DEMO = /[?&]demo=1/.test(location.search);
 
 /* ============================================================ */
 
 const OS_LABEL = { windows: 'Windows', linux: 'Linux', mac: 'macOS' };
 const ENV_LABEL = { cmd: 'cmd', powershell: 'PowerShell' };
+const REASON_LABEL = { harm: '有危害', useless: '无意义' };
+const STATUS_LABEL = { open: '待处理', done: '已处理', dismissed: '已忽略' };
+
+// 侧栏主界面只放这么多个标签，其余进「更多标签」
+const TAG_MAIN_LIMIT = 10;
+
+// 图标全部来自 HanDesk 编辑器那套（assets/icons.js，与 server/editor/static/icons.js 同步）
+const TONES = ['blue', 'teal', 'violet', 'orange', 'green', 'rose'];
+const TAG_META = {
+  '清理': ['trash-2', 'rose'],
+  '磁盘': ['hard-drive', 'violet'],
+  '系统': ['cpu', 'blue'],
+  '网络': ['globe', 'blue'],
+  '文件': ['folder', 'orange'],
+  '排障': ['activity', 'orange'],
+  '救急': ['shield', 'rose'],
+  '快捷': ['zap', 'green'],
+  '桌面': ['monitor', 'teal'],
+  '安全': ['shield-check', 'green'],
+  '硬件': ['cpu', 'violet'],
+  '端口': ['signal', 'teal'],
+  '无线': ['wifi', 'blue'],
+  '代理': ['router', 'teal'],
+  '定时': ['alarm-clock', 'orange'],
+  '进程': ['activity', 'blue'],
+  '监控': ['activity', 'violet'],
+  '缓存': ['trash-2', 'orange'],
+  '媒体': ['music', 'violet'],
+  '音频': ['volume-2', 'blue'],
+  '音量': ['volume-2', 'blue'],
+  '电源': ['power', 'rose'],
+  '亮度': ['sun', 'orange'],
+  '睡眠': ['moon', 'violet'],
+  '键盘': ['keyboard', 'teal'],
+  '鼠标': ['mouse', 'teal'],
+  '剪贴板': ['clipboard', 'blue'],
+  '下载': ['download', 'green'],
+  '上传': ['upload', 'green'],
+  '游戏': ['gamepad-2', 'violet'],
+  '影视': ['film', 'rose'],
+  '文档': ['file-text', 'orange'],
+  '代码': ['code', 'blue'],
+  '终端': ['terminal', 'green'],
+  '设置': ['settings', 'teal'],
+  '服务器': ['server', 'violet'],
+  '云': ['cloud', 'blue'],
+  '搜索': ['search', 'teal'],
+  '分享': ['share-2', 'orange'],
+  '收藏': ['star', 'orange'],
+  '通知': ['bell', 'orange'],
+  '电池': ['battery', 'green'],
+  '蓝牙': ['bluetooth', 'blue'],
+  '打印': ['printer', 'violet'],
+  '浏览器': ['globe', 'blue'],
+  '整理': ['layout-grid', 'teal'],
+};
 
 const state = {
   user: null,
+  isAdmin: false,
+  isBanned: false,
   tab: 'feed',
+  q: '',
+  sort: 'new',
   os: 'all',
   env: 'all',
+  tags: [],
+  tagPool: [],
+  tagSearch: '',
+  mineVis: 'all',
+  page: 1,
+  pageSize: 20,
+  total: 0,
+  minePage: 1,
+  minePageSize: 20,
+  mineTotal: 0,
   feed: [],
   mine: [],
+  reports: [],
+  admins: [],
+  bans: [],
   feedLoaded: false,
   mineLoaded: false,
+  adminLoaded: false,
   editingId: null,
   visibility: 'private',
-  busy: false,
+  formTags: [],
+  reportTarget: null,
+  reportReason: '',
 };
 
 let sb = null;
 let pendingDelete = null;
 let pendingDeleteTimer = null;
+let detailId = null;
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -247,7 +1228,36 @@ const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
 ));
 
-/* ---------- 基础反馈 ---------- */
+/* ---------- 图标 ---------- */
+
+function ic(name, size, cls) {
+  if (typeof window.hdIcon === 'function') return window.hdIcon(name, size || 16, cls || '');
+  return '';
+}
+
+function hashTone(text) {
+  let n = 0;
+  for (let i = 0; i < text.length; i += 1) n = (n * 31 + text.charCodeAt(i)) % 9973;
+  return TONES[n % TONES.length];
+}
+
+// 一个标签 -> [图标名, 颜色]
+function tagMeta(t) {
+  return TAG_META[t] || ['flag', hashTone(String(t || ''))];
+}
+
+// 一张卡片的主图标：先看第一个标签，没有标签就看执行环境
+function cardMeta(c) {
+  const first = (c.tags || [])[0];
+  if (first) {
+    const m = tagMeta(first);
+    return { icon: m[0], tone: m[1] };
+  }
+  if (c.env === 'powershell') return { icon: 'code', tone: 'blue' };
+  return { icon: 'terminal', tone: 'green' };
+}
+
+/* ---------- 兜底 ---------- */
 
 let crashed = false;
 function onCrash() {
@@ -270,23 +1280,28 @@ function toast(msg) {
 function banner(msg, tone) {
   const el = $('#banner');
   if (!msg) { el.classList.add('hidden'); el.innerHTML = ''; return; }
-  const color = tone === 'error'
-    ? 'bg-[#FDEDED] text-red-600 border-red-100'
-    : 'bg-[#E8F3FF] text-miBlue border-[#D6E8FF]';
-  el.className = 'mb-3';
-  el.innerHTML = '<div class="px-3.5 py-2.5 rounded-2xl border text-[12px] leading-relaxed ' + color + '">' + esc(msg) + '</div>';
+  el.classList.remove('hidden');
+  el.innerHTML = '<div class="banner-inner' + (tone === 'error' ? ' is-error' : '') + '">'
+    + '<span>' + esc(msg) + '</span></div>';
+}
+
+const DEMO_TIP = '演示数据 · 20 条模拟指令，都放在内存里，刷新回到初始状态。搜索、筛选、分页、排序都能试。';
+
+function clearBanner() {
+  banner(DEMO ? DEMO_TIP : '');
 }
 
 function describeError(err) {
   const raw = (err && (err.message || err.error_description || err.details || err.hint)) || '';
+  if (/[\u4e00-\u9fa5]/.test(raw)) return raw;
+  if (/duplicate key|already exists/i.test(raw)) return '这个已经存在了，换个再试。';
   if (/JWT|token|expired|not authenticated/i.test(raw)) return '登录状态已过期，重新登录一次再试。';
-  if (/row-level security|permission denied|violates row-level/i.test(raw)) return '这条内容不属于当前账号，改不动。';
-  if (/duplicate key|already exists/i.test(raw)) return '已经有一样的记录了。';
+  if (/row-level security|permission denied|violates row-level/i.test(raw)) return '当前账号没有这个权限。';
   if (/Failed to fetch|NetworkError|fetch|load failed/i.test(raw)) return '现在读不到数据，请检查网络或稍后再试。';
   return '现在读不到数据，请检查网络或稍后再试。';
 }
 
-/* ---------- 配置检查 ---------- */
+/* ---------- 配置 ---------- */
 
 function isConfigured() {
   const url = (CONFIG.SUPABASE_URL || '').trim();
@@ -299,24 +1314,29 @@ function isConfigured() {
 
 async function init() {
   renderFilters();
+  renderMineFilters();
 
-  if (!isConfigured()) {
+  if (!DEMO && !isConfigured()) {
     banner('站点还没接上数据库：打开 index.html，把顶部 CONFIG 里的 SUPABASE_URL 填成你的项目地址（形如 https://xxxx.supabase.co），再刷新页面。', 'error');
     $('#feed').innerHTML = emptyBlock('数据库地址还没配好，暂时看不到指令');
     $('#login-btn').disabled = true;
-    $('#login-btn').classList.add('opacity-45');
+    $('#login-btn').classList.add('hidden');
     return;
   }
 
   try {
-    sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+    sb = window.supabase.createClient(
+      DEMO ? 'https://demo.supabase.co' : CONFIG.SUPABASE_URL,
+      DEMO ? 'demo-anon-key' : CONFIG.SUPABASE_ANON_KEY
+    );
   } catch (e) {
     banner('前端没能连上数据库，刷新一次页面再试。', 'error');
     $('#feed').innerHTML = emptyBlock('暂时打不开数据');
     return;
   }
 
-  // OAuth 回来时地址栏会带一串参数，清掉免得被收藏
+  if (DEMO) banner(DEMO_TIP);
+
   if (location.hash && location.hash.includes('access_token')) {
     setTimeout(() => history.replaceState(null, '', location.pathname + location.search), 300);
   }
@@ -327,6 +1347,7 @@ async function init() {
     state.user = next;
     applyAuthUI();
     if (state.tab === 'mine') loadMine();
+    if (state.tab === 'admin') loadAdmin();
   });
 
   try {
@@ -336,6 +1357,7 @@ async function init() {
     state.user = null;
   }
   applyAuthUI();
+  loadTags();
   loadFeed();
 }
 
@@ -346,35 +1368,96 @@ function displayName(u) {
   return m.user_name || m.preferred_username || m.name || (u && u.email ? u.email.split('@')[0] : '') || 'GitHub 用户';
 }
 
+function githubName(u) {
+  const m = (u && u.user_metadata) || {};
+  return (m.user_name || m.preferred_username || '').toLowerCase();
+}
+
 function applyAuthUI() {
   const chip = $('#user-chip');
   const btn = $('#login-btn');
 
   if (state.user) {
     btn.classList.add('hidden');
-    chip.style.display = 'flex';
-    $('#user-avatar').src = (state.user.user_metadata && state.user.user_metadata.avatar_url) || '';
+    chip.classList.remove('hidden');
+    const avatar = $('#user-avatar');
+    const url = state.user.user_metadata && state.user.user_metadata.avatar_url;
+    if (url) {
+      avatar.src = url;
+      avatar.style.display = 'block';
+    } else {
+      avatar.removeAttribute('src');
+      avatar.style.display = 'none';
+    }
     $('#user-name').textContent = displayName(state.user);
+    refreshAdminFlag();
+    refreshBanFlag();
   } else {
     btn.classList.remove('hidden');
     btn.disabled = false;
-    chip.style.display = 'none';
+    chip.classList.add('hidden');
+    state.isAdmin = false;
+    state.isBanned = false;
     state.mine = [];
+    state.reports = [];
+    state.bans = [];
     state.mineLoaded = false;
-    if (state.tab === 'mine') state.tab = 'feed';
+    state.adminLoaded = false;
+    if (state.tab === 'mine' || state.tab === 'admin') state.tab = 'feed';
   }
   paintTabs();
-  if (state.tab === 'feed') {
-    $('#view-feed').classList.remove('hidden');
-    $('#view-mine').classList.add('hidden');
+  if (state.tab === 'feed') switchView('feed');
+  applyBanUI();
+}
+
+async function refreshAdminFlag() {
+  if (!sb || !state.user) {
+    state.isAdmin = false;
+    paintTabs();
+    return;
   }
+  try {
+    const { data, error } = await sb.rpc('is_admin');
+    if (error) throw error;
+    state.isAdmin = data === true;
+  } catch (e) {
+    state.isAdmin = false;
+  }
+  paintTabs();
+  if (state.isAdmin && state.tab === 'admin') loadAdmin();
+}
+
+async function refreshBanFlag() {
+  if (!sb || !state.user) {
+    state.isBanned = false;
+    applyBanUI();
+    return;
+  }
+  try {
+    const { data, error } = await sb.rpc('is_banned');
+    if (error) throw error;
+    state.isBanned = data === true;
+  } catch (e) {
+    state.isBanned = false;
+  }
+  applyBanUI();
+}
+
+function applyBanUI() {
+  const note = $('#banned-note');
+  if (note) note.classList.toggle('hidden', !state.isBanned);
+  if (state.mine.length) renderMine();
 }
 
 async function login() {
+  if (DEMO) {
+    banner('演示模式不接登录，正式站才会跳 GitHub 授权。', 'error');
+    return;
+  }
   if (!sb) return;
   const btn = $('#login-btn');
   btn.disabled = true;
-  btn.textContent = '正在跳转…';
+  btn.querySelector('span').textContent = '正在跳转…';
   try {
     const { error } = await sb.auth.signInWithOAuth({
       provider: 'github',
@@ -383,7 +1466,7 @@ async function login() {
     if (error) throw error;
   } catch (e) {
     btn.disabled = false;
-    btn.textContent = 'GitHub 登录';
+    btn.querySelector('span').textContent = 'GitHub 登录';
     banner('GitHub 登录没跳过去，稍后再点一次。', 'error');
   }
 }
@@ -392,10 +1475,11 @@ async function logout() {
   try {
     await sb.auth.signOut();
   } catch (e) {
-    // 忽略：本地状态照样清掉
+    // 本地状态照样清掉
   }
   state.user = null;
   applyAuthUI();
+  switchTab('feed');
   toast('已退出登录');
 }
 
@@ -403,93 +1487,301 @@ async function logout() {
 
 function paintTabs() {
   $$('.tab-btn').forEach((b) => {
-    const active = b.dataset.tab === state.tab;
-    const mineHidden = b.dataset.tab === 'mine' && !state.user;
-    b.classList.toggle('bg-miBlue', active);
-    b.classList.toggle('text-white', active);
-    b.classList.toggle('bg-miCard', !active);
-    b.classList.toggle('border', !active);
-    b.classList.toggle('border-miBorder', !active);
-    b.classList.toggle('text-miSub', !active);
-    b.classList.toggle('hidden', mineHidden);
+    const tab = b.dataset.tab;
+    const active = tab === state.tab;
+    const hidden = (tab === 'mine' && !state.user) || (tab === 'admin' && !state.isAdmin);
+    b.classList.toggle('is-active', active);
+    b.classList.toggle('hidden', hidden);
   });
+}
+
+function switchView(tab) {
+  $('#view-feed').classList.toggle('hidden', tab !== 'feed');
+  $('#view-mine').classList.toggle('hidden', tab !== 'mine');
+  $('#view-admin').classList.toggle('hidden', tab !== 'admin');
+
+  const admin = tab === 'admin';
+  $('#search-card').classList.toggle('hidden', admin);
+  $('#sidebar').classList.toggle('hidden', admin);
+  $('#sidebar-feed').classList.toggle('hidden', tab !== 'feed');
+  $('#sidebar-mine').classList.toggle('hidden', tab !== 'mine');
 }
 
 function switchTab(tab) {
   state.tab = tab;
   paintTabs();
-  $('#view-feed').classList.toggle('hidden', tab !== 'feed');
-  $('#view-mine').classList.toggle('hidden', tab !== 'mine');
-  if (tab === 'mine') loadMine();
+  switchView(tab);
+  if (tab === 'mine') {
+    renderMineFilters();
+    renderMine();
+    loadMine();
+  } else if (tab === 'admin') {
+    renderReports();
+    loadAdmin();
+  } else {
+    renderFeed();
+  }
+}
+
+/* ---------- 搜索 ---------- */
+
+function syncSearchClear() {
+  $('#search-clear').classList.toggle('hidden', !state.q);
 }
 
 /* ---------- 筛选 ---------- */
 
-function chips(items, current, key) {
-  return items.map((it) => {
-    const active = it.value === current;
-    return '<button data-filter="' + key + '" data-value="' + esc(it.value) + '" class="h-8 px-3.5 rounded-full text-[12px] whitespace-nowrap transition duration-100 ease-out active:scale-95 '
-      + (active ? 'bg-miBlue text-white' : 'bg-miCard border border-miBorder text-miSub') + '">'
-      + esc(it.label) + '</button>';
-  }).join('');
+function checkGlyph() {
+  return '<span class="filter-check">' + ic('check', 10) + '</span>';
 }
 
-function renderFilters() {
-  $('#filter-os').innerHTML = chips([
+function osRows() {
+  const items = [
     { value: 'all', label: '全部系统' },
     { value: 'windows', label: 'Windows' },
     { value: 'linux', label: 'Linux' },
     { value: 'mac', label: 'macOS' },
-  ], state.os, 'os');
+  ];
+  return items.map((it) => {
+    const active = it.value === state.os;
+    return '<button type="button" class="filter-row' + (active ? ' is-active' : '') + '"'
+      + ' data-filter="os" data-value="' + esc(it.value) + '">'
+      + checkGlyph()
+      + '<span class="row-label">' + esc(it.label) + '</span>'
+      + '</button>';
+  }).join('');
+}
 
-  $('#filter-env').innerHTML = chips([
-    { value: 'all', label: '全部环境' },
-    { value: 'cmd', label: 'cmd' },
-    { value: 'powershell', label: 'PowerShell' },
-  ], state.env, 'env');
+function envRows() {
+  const items = [
+    { value: 'all', label: '全部环境', icon: 'layout-grid' },
+    { value: 'cmd', label: 'cmd', icon: 'terminal' },
+    { value: 'powershell', label: 'PowerShell', icon: 'code' },
+  ];
+  return items.map((it) => {
+    const active = it.value === state.env;
+    return '<button type="button" class="filter-row' + (active ? ' is-active' : '') + '"'
+      + ' data-filter="env" data-value="' + esc(it.value) + '">'
+      + ic(it.icon, 15, 'row-icon')
+      + '<span class="row-label">' + esc(it.label) + '</span>'
+      + '</button>';
+  }).join('');
+}
+
+function tagRow(item) {
+  const t = item.tag;
+  const meta = tagMeta(t);
+  const active = state.tags.indexOf(t) >= 0;
+  return '<button type="button" class="filter-row' + (active ? ' is-active' : '') + '"'
+    + ' data-tag="' + esc(t) + '">'
+    + checkGlyph()
+    + ic(meta[0], 15, 'row-icon')
+    + '<span class="row-label">' + esc(t) + '</span>'
+    + (item.used ? '<span class="filter-count">' + item.used + '</span>' : '')
+    + '</button>';
+}
+
+function tagChipsStrip() {
+  const box = $('#tag-selected');
+  const main = state.tagPool.slice(0, TAG_MAIN_LIMIT).map((r) => r.tag);
+  const extra = state.tags.filter((t) => main.indexOf(t) < 0);
+  if (!extra.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
+  box.style.display = 'flex';
+  box.innerHTML = extra.map((t) => (
+    '<span class="selected-chip"><span>' + esc(t) + '</span>'
+    + '<button type="button" data-tag="' + esc(t) + '" aria-label="去掉 ' + esc(t) + '">' + ic('x', 10) + '</button></span>'
+  )).join('');
+}
+
+function renderFilters() {
+  $('#filter-os').innerHTML = osRows();
+  $('#filter-env').innerHTML = envRows();
+
+  const pool = state.tagPool;
+  const main = pool.slice(0, TAG_MAIN_LIMIT);
+  $('#filter-tag').innerHTML = main.length
+    ? main.map(tagRow).join('')
+    : '<p class="form-tip" style="padding:4px 7px">还没有标签</p>';
+  $('#tag-more-btn').classList.toggle('hidden', pool.length <= TAG_MAIN_LIMIT);
+  tagChipsStrip();
+}
+
+function renderMineFilters() {
+  const items = [
+    { value: 'all', label: '全部' },
+    { value: 'public', label: '已上架' },
+    { value: 'private', label: '私有' },
+  ];
+  $('#mine-filter').innerHTML = items.map((it) => {
+    const active = it.value === state.mineVis;
+    return '<button type="button" class="filter-row' + (active ? ' is-active' : '') + '"'
+      + ' data-filter="mineVis" data-value="' + esc(it.value) + '">'
+      + checkGlyph()
+      + '<span class="row-label">' + esc(it.label) + '</span>'
+      + '</button>';
+  }).join('');
+}
+
+/* ---------- 标签选择器（二级） ---------- */
+
+function renderTagPicker() {
+  const kw = state.tagSearch.toLowerCase();
+  const list = state.tagPool.filter((r) => !kw || r.tag.toLowerCase().indexOf(kw) >= 0);
+  $('#tag-picker-empty').classList.toggle('hidden', list.length > 0);
+  $('#tag-picker').innerHTML = list.map((item) => {
+    const meta = tagMeta(item.tag);
+    const active = state.tags.indexOf(item.tag) >= 0;
+    return '<button type="button" class="picker-item' + (active ? ' is-active' : '') + '"'
+      + ' data-tag="' + esc(item.tag) + '">'
+      + checkGlyph()
+      + ic(meta[0], 15, 'row-icon')
+      + '<span class="row-label">' + esc(item.tag) + '</span>'
+      + (item.used ? '<span class="filter-count">' + item.used + '</span>' : '')
+      + '</button>';
+  }).join('');
+  $('#tag-done').textContent = state.tags.length ? '完成（已选 ' + state.tags.length + '）' : '完成';
+}
+
+function openTagPicker() {
+  state.tagSearch = '';
+  $('#tag-search').value = '';
+  renderTagPicker();
+  $('#tag-modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => $('#tag-search').focus(), 40);
+}
+
+function closeTagPicker() {
+  $('#tag-modal').classList.add('hidden');
+  syncBodyLock();
+}
+
+function toggleTag(t) {
+  const i = state.tags.indexOf(t);
+  if (i >= 0) state.tags.splice(i, 1);
+  else state.tags.push(t);
+  state.page = 1;
+  renderFilters();
+  if (!$('#tag-modal').classList.contains('hidden')) renderTagPicker();
+  if (state.tab === 'feed') loadFeed();
 }
 
 /* ---------- 数据 ---------- */
 
-const FIELDS = 'id,owner_id,author_name,title,description,env,os,command_json,visibility,created_at';
+const FIELDS = 'id,owner_id,author_name,title,description,env,os,command_json,tags,visibility,import_count,created_at,updated_at';
+const PAGE_SIZES = [20, 30, 50];
+
+// 搜索词直接拼进 PostgREST 过滤器，先把会破坏语法的字符换掉
+function sanitizeKw(q) {
+  return String(q || '').replace(/[,(){}"\\%*]/g, ' ').replace(/\s+/g, ' ').trim();
+}
 
 async function loadFeed() {
   if (!sb) return;
   if (!state.feedLoaded) $('#feed').innerHTML = loadingBlock();
   try {
-    let q = sb.from('commands').select(FIELDS).eq('visibility', 'public').order('created_at', { ascending: false }).limit(200);
+    let q = sb.from('commands').select(FIELDS, { count: 'exact' }).eq('visibility', 'public');
     if (state.os !== 'all') q = q.eq('os', state.os);
     if (state.env !== 'all') q = q.eq('env', state.env);
-    const { data, error } = await q;
+    if (state.tags.length) q = q.overlaps('tags', state.tags);
+
+    const kw = sanitizeKw(state.q);
+    if (kw) q = q.or('title.ilike.%' + kw + '%,description.ilike.%' + kw + '%,author_name.ilike.%' + kw + '%');
+
+    const from = (state.page - 1) * state.pageSize;
+
+    if (state.sort === 'hot') {
+      q = q.order('import_count', { ascending: false }).order('created_at', { ascending: false });
+    } else {
+      q = q.order('created_at', { ascending: false });
+    }
+
+    const { data, error, count } = await q.range(from, from + state.pageSize - 1);
     if (error) throw error;
+
     state.feed = data || [];
+    state.total = typeof count === 'number' ? count : (data ? data.length : 0);
     state.feedLoaded = true;
-    banner('');
+    clearBanner();
     renderFeed();
   } catch (e) {
     state.feedLoaded = true;
     $('#feed').innerHTML = emptyBlock('现在读不到数据，请检查网络或稍后再试');
+    $('#feed-pager').innerHTML = '';
     $('#feed-count').textContent = '';
     banner(describeError(e), 'error');
   }
+}
+
+async function loadTags() {
+  if (!sb) return;
+  try {
+    const { data, error } = await sb.rpc('top_tags', { p_limit: 50 });
+    if (error) throw error;
+    state.tagPool = (data || [])
+      .filter((r) => r && r.tag)
+      .map((r) => ({ tag: r.tag, used: r.used || 0 }));
+  } catch (e) {
+    state.tagPool = [];
+  }
+  renderFilters();
+  if (!$('#tag-modal').classList.contains('hidden')) renderTagPicker();
 }
 
 async function loadMine() {
   if (!sb || !state.user) return;
   if (!state.mineLoaded) $('#mine').innerHTML = loadingBlock();
   try {
-    const { data, error } = await sb.from('commands').select(FIELDS)
-      .eq('owner_id', state.user.id)
+    let q = sb.from('commands').select(FIELDS, { count: 'exact' }).eq('owner_id', state.user.id);
+    if (state.mineVis !== 'all') q = q.eq('visibility', state.mineVis);
+
+    const kw = sanitizeKw(state.q);
+    if (kw) q = q.or('title.ilike.%' + kw + '%,description.ilike.%' + kw + '%,author_name.ilike.%' + kw + '%');
+
+    const from = (state.minePage - 1) * state.minePageSize;
+    const { data, error, count } = await q
       .order('created_at', { ascending: false })
-      .limit(200);
+      .range(from, from + state.minePageSize - 1);
     if (error) throw error;
+
     state.mine = data || [];
+    state.mineTotal = typeof count === 'number' ? count : (data ? data.length : 0);
     state.mineLoaded = true;
-    banner('');
+    clearBanner();
     renderMine();
   } catch (e) {
     state.mineLoaded = true;
     $('#mine').innerHTML = emptyBlock('现在读不到你的投稿，请检查网络或稍后再试');
+    $('#mine-pager').innerHTML = '';
+    banner(describeError(e), 'error');
+  }
+}
+
+async function loadAdmin() {
+  if (!sb || !state.isAdmin) return;
+  if (!state.adminLoaded) $('#report-list').innerHTML = loadingBlock();
+  try {
+    const [rep, adm, ban] = await Promise.all([
+      sb.from('reports')
+        .select('id,command_id,reason,note,reporter_name,status,created_at,commands(title,author_name,visibility,command_json,os,env)')
+        .order('created_at', { ascending: false })
+        .limit(200),
+      sb.from('admins').select('id,github_name,note,created_at').order('created_at', { ascending: true }),
+      sb.from('bans').select('id,github_name,reason,banned_by,created_at').order('created_at', { ascending: false }),
+    ]);
+    if (rep.error) throw rep.error;
+    if (adm.error) throw adm.error;
+    if (ban.error) throw ban.error;
+    state.reports = rep.data || [];
+    state.admins = adm.data || [];
+    state.bans = ban.data || [];
+    state.adminLoaded = true;
+    renderReports();
+    renderAdminList();
+    renderBanList();
+  } catch (e) {
+    state.adminLoaded = true;
+    $('#report-list').innerHTML = emptyBlock('现在读不到举报，请检查网络或稍后再试');
     banner(describeError(e), 'error');
   }
 }
@@ -497,94 +1789,362 @@ async function loadMine() {
 /* ---------- 渲染 ---------- */
 
 function loadingBlock() {
-  return '<div class="col-span-full py-16 text-center text-[13px] text-miSub">正在读取…</div>';
+  return '<div class="state-block"><p>正在读取…</p></div>';
 }
 
 function emptyBlock(text, hint) {
-  return '<div class="col-span-full bg-miCard border border-miBorder rounded-[22px] px-4 py-12 text-center">'
-    + '<p class="text-[13px] text-miSub">' + esc(text) + '</p>'
-    + (hint ? '<p class="text-[12px] text-miSub/70 mt-1">' + esc(hint) + '</p>' : '')
+  return '<div class="state-block">'
+    + '<p>' + esc(text) + '</p>'
+    + (hint ? '<p>' + esc(hint) + '</p>' : '')
     + '</div>';
 }
 
-function tag(text, tone) {
-  const map = {
-    blue: 'bg-[#E8F3FF] text-miBlue',
-    orange: 'bg-[#FFF3E6] text-miOrange',
-    grey: 'bg-[#F1F2F5] text-miSub',
-    green: 'bg-[#E5F7F3] text-miGreen',
-  };
-  return '<span class="px-2 py-0.5 rounded-full text-[11px] ' + (map[tone] || map.grey) + '">' + esc(text) + '</span>';
+function osPill(c) {
+  return '<span class="tag tag-os">' + esc(OS_LABEL[c.os] || c.os || '未知') + '</span>';
 }
 
-function codeBlock(text) {
-  return '<pre class="cmd-text text-[12px] leading-relaxed bg-miBg border border-miBorder rounded-2xl px-3 py-2.5 max-h-[168px] overflow-auto text-miMain">'
-    + esc(text) + '</pre>';
+function envPill(c) {
+  return '<span class="tag tag-env">' + esc(ENV_LABEL[c.env] || c.env || '未知') + '</span>';
 }
 
-function metaLine(c) {
+function tagPills(tags, limit) {
+  const list = (tags || []).slice(0, limit || 4);
+  return list.map((t) => {
+    const meta = tagMeta(t);
+    return '<span class="tag">' + ic(meta[0], 11) + esc(t) + '</span>';
+  }).join('');
+}
+
+function codePreview(text) {
+  return '<div class="code-preview">' + esc(text) + '</div>';
+}
+
+function cardStats(c, withDate) {
+  const used = c.import_count > 0
+    ? '<span>' + ic('download', 12) + '已导入 ' + c.import_count + ' 次</span>'
+    : '<span>' + ic('download', 12) + '还没人导入</span>';
+  const day = withDate && c.created_at
+    ? '<span>' + ic('alarm-clock', 12) + esc(new Date(c.created_at).toLocaleDateString('zh-CN')) + '</span>'
+    : '';
+  return '<div class="cmd-stats">' + used + day + '</div>';
+}
+
+function cardHead(c) {
+  const meta = cardMeta(c);
   const who = c.author_name || '匿名';
-  const day = c.created_at ? new Date(c.created_at).toLocaleDateString('zh-CN') : '';
-  return '<div class="flex items-center gap-1.5 text-[11px] text-miSub min-w-0">'
-    + '<span class="w-1.5 h-1.5 rounded-full bg-miBorder shrink-0"></span>'
-    + '<span class="truncate">' + esc(who) + '</span>'
-    + (day ? '<span class="text-miSub/60">·</span><span class="shrink-0">' + esc(day) + '</span>' : '')
-    + '</div>';
+  return '<div class="cmd-head">'
+    + '<div class="cmd-icon tone-' + meta.tone + '">' + ic(meta.icon, 19) + '</div>'
+    + '<div class="cmd-headtext">'
+    + '<h3 class="cmd-title">' + esc(c.title) + '</h3>'
+    + '<p class="cmd-by">by ' + esc(who) + '</p>'
+    + '</div></div>';
 }
 
 function feedCard(c) {
-  return '<article class="bg-miCard border border-miBorder rounded-[22px] shadow-mi p-4 flex flex-col gap-2.5">'
-    + '<div class="flex items-start justify-between gap-2">'
-    + '<h3 class="text-[15px] font-semibold leading-snug break-words">' + esc(c.title) + '</h3>'
-    + '</div>'
-    + '<p class="text-[13px] text-miSub leading-relaxed whitespace-pre-wrap break-words">' + esc(c.description) + '</p>'
-    + '<div class="flex flex-wrap gap-1.5">' + tag(OS_LABEL[c.os] || c.os) + tag(ENV_LABEL[c.env] || c.env, 'orange') + '</div>'
-    + codeBlock(c.command_json)
-    + '<div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">'
-    + metaLine(c)
-    + '<div class="flex items-center gap-2 shrink-0">'
-    + '<button data-act="report" data-id="' + esc(c.id) + '" class="h-8 px-3 rounded-full border border-miBorder text-[12px] text-miSub active:scale-95 transition duration-100 ease-out">举报</button>'
-    + '<button data-act="copy" data-id="' + esc(c.id) + '" class="h-8 px-3.5 rounded-full bg-miBlue text-white text-[12px] font-medium active:scale-95 transition duration-100 ease-out">一键复制</button>'
-    + '</div>'
-    + '</div>'
+  return '<article class="cmd-card" data-act="open" data-id="' + esc(c.id) + '" title="点开看完整命令">'
+    + cardHead(c)
+    + '<p class="cmd-desc">' + esc(c.description) + '</p>'
+    + codePreview(c.command_json)
+    + '<div class="cmd-tags">' + osPill(c) + envPill(c) + tagPills(c.tags, 3) + '</div>'
+    + '<div class="cmd-foot">'
+    + cardStats(c, true)
+    + '<div class="cmd-actions">'
+    + '<button type="button" class="btn-sm" data-act="report" data-id="' + esc(c.id) + '">举报</button>'
+    + '<button type="button" class="btn-sm" data-act="copy" data-id="' + esc(c.id) + '">复制</button>'
+    + '<button type="button" class="btn-import" data-act="import" data-id="' + esc(c.id) + '">一键导入</button>'
+    + '</div></div>'
     + '</article>';
 }
 
 function mineCard(c) {
   const live = c.visibility === 'public';
-  return '<article class="bg-miCard border border-miBorder rounded-[22px] shadow-mi p-4 flex flex-col gap-2.5">'
-    + '<div class="flex items-start justify-between gap-2">'
-    + '<h3 class="text-[15px] font-semibold leading-snug break-words">' + esc(c.title) + '</h3>'
-    + (live ? tag('已上架', 'green') : tag('私有', 'grey'))
+  const blocked = state.isBanned && !live;
+  const publishCls = live ? ' is-live' : (blocked ? ' is-live' : ' is-publish');
+  const publishLabel = live ? '撤下' : (blocked ? '不能上架' : '一键上架');
+  return '<article class="cmd-card" data-act="open" data-id="' + esc(c.id) + '" title="点开看完整命令">'
+    + cardHead(c)
+    + '<p class="cmd-desc">' + esc(c.description) + '</p>'
+    + codePreview(c.command_json)
+    + '<div class="cmd-tags">'
+    + (live ? '<span class="tag tag-live">已上架</span>' : '<span class="tag tag-private">私有</span>')
+    + osPill(c) + envPill(c) + tagPills(c.tags, 2)
     + '</div>'
-    + '<p class="text-[13px] text-miSub leading-relaxed whitespace-pre-wrap break-words">' + esc(c.description) + '</p>'
-    + '<div class="flex flex-wrap gap-1.5">' + tag(OS_LABEL[c.os] || c.os) + tag(ENV_LABEL[c.env] || c.env, 'orange') + '</div>'
-    + codeBlock(c.command_json)
-    + '<div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">'
-    + metaLine(c)
-    + '<div class="flex items-center gap-2 shrink-0">'
-    + '<button data-act="edit" data-id="' + esc(c.id) + '" class="h-8 px-3 rounded-full border border-miBorder text-[12px] text-miSub active:scale-95 transition duration-100 ease-out">编辑</button>'
-    + '<button data-act="toggle" data-id="' + esc(c.id) + '" class="h-8 px-3 rounded-full text-[12px] font-medium active:scale-95 transition duration-100 ease-out '
-    + (live ? 'bg-[#F1F2F5] text-miSub' : 'bg-miGreen text-white') + '">' + (live ? '撤下' : '一键上架') + '</button>'
-    + '<button data-act="del" data-id="' + esc(c.id) + '" class="h-8 px-3 rounded-full border border-red-100 bg-[#FDEDED] text-[12px] text-red-500 active:scale-95 transition duration-100 ease-out">删除</button>'
-    + '</div>'
-    + '</div>'
+    + '<div class="cmd-foot">'
+    + cardStats(c, true)
+    + '<div class="cmd-actions">'
+    + '<button type="button" class="btn-sm" data-act="edit" data-id="' + esc(c.id) + '">编辑</button>'
+    + '<button type="button" class="btn-sm' + publishCls + '" data-act="toggle" data-id="' + esc(c.id) + '"'
+    + (blocked ? ' disabled' : '') + '>' + publishLabel + '</button>'
+    + '<button type="button" class="btn-sm is-danger" data-act="del" data-id="' + esc(c.id) + '">删除</button>'
+    + '</div></div>'
     + '</article>';
 }
 
+function renderSort() {
+  $$('.sort-btn').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.sort === state.sort);
+  });
+}
+
+function pagerHtml(kind, page, pageSize, total) {
+  if (!total) return '';
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const cur = Math.min(Math.max(1, page), pages);
+
+  return '<div class="pager">'
+    + '<p class="pager-info">第 ' + cur + ' / ' + pages + ' 页</p>'
+    + '<div class="pager-right">'
+    + '<select class="pager-select" data-pagesize="' + kind + '">'
+    + PAGE_SIZES.map((n) => '<option value="' + n + '"' + (n === pageSize ? ' selected' : '') + '>每页 ' + n + '</option>').join('')
+    + '</select>'
+    + '<button type="button" class="pager-btn" data-page="prev" data-pager="' + kind + '"' + (cur <= 1 ? ' disabled' : '') + '>上一页</button>'
+    + '<button type="button" class="pager-btn" data-page="next" data-pager="' + kind + '"' + (cur >= pages ? ' disabled' : '') + '>下一页</button>'
+    + '</div></div>';
+}
+
+function activeTagText() {
+  return state.tags.length ? state.tags.slice(0, 3).join('、') + (state.tags.length > 3 ? ' 等 ' + state.tags.length + ' 个标签' : '') : '';
+}
+
 function renderFeed() {
+  renderSort();
   const list = state.feed;
-  $('#feed-count').textContent = list.length ? '共 ' + list.length + ' 条公开指令' : '';
-  $('#feed').innerHTML = list.length
-    ? list.map(feedCard).join('')
-    : emptyBlock('这个筛选下还没有指令', '换个系统或执行环境看看，或者登录后投稿一条');
+  const q = state.q;
+  const tagText = activeTagText();
+  let countText = '';
+  if (state.total) {
+    const bits = ['共 ' + state.total + ' 条'];
+    if (q) bits.push('搜索「' + q + '」');
+    if (tagText) bits.push('标签 ' + tagText);
+    countText = bits.join(' · ');
+  }
+  $('#feed-count').textContent = countText;
+
+  if (list.length) {
+    $('#feed').innerHTML = list.map(feedCard).join('');
+  } else if (q) {
+    $('#feed').innerHTML = emptyBlock('没找到含「' + q + '」的指令', '换个关键词，或者清掉搜索再按标签翻');
+  } else if (state.tags.length) {
+    $('#feed').innerHTML = emptyBlock('这些标签下面还没有指令', '少选几个标签，或者换个系统看看');
+  } else {
+    $('#feed').innerHTML = emptyBlock('这个筛选下还没有指令', '换个系统、环境或标签看看，或者登录后投稿一条');
+  }
+  $('#feed-pager').innerHTML = pagerHtml('feed', state.page, state.pageSize, state.total);
 }
 
 function renderMine() {
   const list = state.mine;
-  $('#mine').innerHTML = list.length
-    ? list.map(mineCard).join('')
-    : emptyBlock('还没有投稿', '点右上角「新建指令」写第一条');
+  const q = state.q;
+  const emptyText = q
+    ? '没找到含「' + q + '」的投稿'
+    : (state.mineVis !== 'all' ? '这个筛选下没有内容' : '还没有投稿');
+  const emptyHint = q
+    ? '换个关键词试试'
+    : (state.mineVis !== 'all' ? '切回「全部」看看' : '点上面的「新建指令」写第一条');
+
+  $('#mine').innerHTML = list.length ? list.map(mineCard).join('') : emptyBlock(emptyText, emptyHint);
+  $('#mine-pager').innerHTML = pagerHtml('mine', state.minePage, state.minePageSize, state.mineTotal);
+}
+
+/* ---------- 指令详情 ---------- */
+
+function openDetail(id) {
+  if (!findCommand(id)) return;
+  detailId = id;
+  renderDetail();
+  $('#detail-modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDetail() {
+  $('#detail-modal').classList.add('hidden');
+  document.body.style.overflow = '';
+  detailId = null;
+}
+
+// 上层弹层关掉后，底下还有详情就继续锁滚动
+function syncBodyLock() {
+  const anyOpen = ['#detail-modal', '#modal', '#report-modal', '#tag-modal']
+    .some((s) => $(s) && !$(s).classList.contains('hidden'));
+  document.body.style.overflow = anyOpen ? 'hidden' : '';
+}
+
+function renderDetail() {
+  const c = findCommand(detailId);
+  if (!c) { closeDetail(); return; }
+
+  const mine = state.mine.some((x) => x.id === detailId);
+  const meta = cardMeta(c);
+  const day = c.created_at ? new Date(c.created_at).toLocaleDateString('zh-CN') : '';
+  const live = c.visibility === 'public';
+  const blocked = state.isBanned && !live;
+
+  const actions = mine
+    ? '<button type="button" class="btn-sm" data-act="edit" data-id="' + esc(c.id) + '">编辑</button>'
+      + '<button type="button" class="btn-sm' + (live ? ' is-live' : (blocked ? ' is-live' : ' is-publish')) + '"'
+      + ' data-act="toggle" data-id="' + esc(c.id) + '"' + (blocked ? ' disabled' : '') + '>'
+      + (live ? '撤下' : (blocked ? '不能上架' : '一键上架')) + '</button>'
+      + '<button type="button" class="btn-sm is-danger" data-act="del" data-id="' + esc(c.id) + '">删除</button>'
+    : '<button type="button" class="btn-sm" data-act="report" data-id="' + esc(c.id) + '">举报</button>'
+      + '<button type="button" class="btn-import" data-act="import" data-id="' + esc(c.id) + '">一键导入</button>';
+
+  $('#detail-body').innerHTML =
+    '<div class="modal-head">'
+    + '<div class="detail-head">'
+    + '<div class="cmd-icon tone-' + meta.tone + '">' + ic(meta.icon, 19) + '</div>'
+    + '<div class="detail-headtext">'
+    + '<h2 class="detail-title">' + esc(c.title) + '</h2>'
+    + '<p class="detail-sub">'
+    + '<span>' + ic('briefcase', 12) + esc(c.author_name || '匿名') + '</span>'
+    + (day ? '<span>' + ic('alarm-clock', 12) + esc(day) + '</span>' : '')
+    + '<span data-import-count>' + ic('download', 12) + '已导入 ' + (c.import_count || 0) + ' 次</span>'
+    + (mine ? (live ? '<span>' + ic('circle-check', 12) + '已上架</span>' : '<span>' + ic('lock', 12) + '私有</span>') : '')
+    + '</p>'
+    + '</div></div>'
+    + '<button type="button" class="icon-btn" data-detail-close aria-label="关闭">' + ic('x', 14) + '</button>'
+    + '</div>'
+
+    + '<div class="detail-tags">' + osPill(c) + envPill(c) + tagPills(c.tags, 8) + '</div>'
+    + '<p class="detail-desc">' + esc(c.description) + '</p>'
+
+    + '<div class="detail-block">'
+    + '<div class="detail-block-head"><span>命令</span>'
+    + '<button type="button" class="btn-sm" data-act="copy" data-id="' + esc(c.id) + '">复制</button></div>'
+    + '<pre class="detail-cmd">' + esc(c.command_json) + '</pre>'
+    + '</div>'
+
+    + '<div class="detail-foot">' + actions + '</div>';
+}
+
+/* ---------- 管理页 ---------- */
+
+function reportAction(act, id, label, tone) {
+  const cls = tone === 'danger' ? ' is-danger' : (tone === 'solid' ? ' is-live' : '');
+  return '<button type="button" class="btn-sm' + cls + '" data-admin-act="' + act + '" data-id="' + esc(id) + '">'
+    + esc(label) + '</button>';
+}
+
+function reportCard(r) {
+  const c = r.commands || {};
+  const reasonTone = r.reason === 'harm' ? 'tag-warn' : 'tag-private';
+  const statusTone = r.status === 'open' ? 'tag-env' : (r.status === 'done' ? 'tag-live' : 'tag-private');
+  const day = r.created_at ? new Date(r.created_at).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+
+  let actions = '';
+  if (r.status === 'open') {
+    actions += reportAction('dismiss', r.id, '忽略');
+    actions += reportAction('done', r.id, '标记已处理');
+  }
+  if (c.visibility === 'public') actions += reportAction('hide', r.id, '下架', 'solid');
+  actions += reportAction('delete', r.id, '删除指令', 'danger');
+
+  return '<article class="report-card">'
+    + '<div class="report-head">'
+    + '<div style="min-width:0">'
+    + '<h3>' + esc(c.title || '指令已删除') + '</h3>'
+    + '<p class="report-meta">' + esc(c.author_name || '未知作者') + (day ? ' · ' + esc(day) : '')
+    + ' · 举报人 ' + esc(r.reporter_name || '未登录') + '</p>'
+    + '</div>'
+    + '<div style="display:flex; gap:5px; flex:none">'
+    + '<span class="tag ' + reasonTone + '">' + esc(REASON_LABEL[r.reason] || r.reason) + '</span>'
+    + '<span class="tag ' + statusTone + '">' + esc(STATUS_LABEL[r.status] || r.status) + '</span>'
+    + '</div></div>'
+    + (r.note ? '<p class="report-note">' + esc(r.note) + '</p>' : '')
+    + (c.command_json ? codePreview(c.command_json) : '')
+    + (c.visibility ? '<p class="report-meta" style="margin:0">当前状态：' + (c.visibility === 'public' ? '公开中' : '已下架') + '</p>' : '')
+    + '<div class="report-actions">' + actions + '</div>'
+    + '</article>';
+}
+
+function renderReports() {
+  const all = state.reports.slice().sort((a, b) => {
+    const rank = (s) => (s === 'open' ? 0 : 1);
+    if (rank(a.status) !== rank(b.status)) return rank(a.status) - rank(b.status);
+    return new Date(b.created_at) - new Date(a.created_at);
+  });
+  const open = all.filter((r) => r.status === 'open').length;
+  $('#report-count').textContent = all.length ? '待处理 ' + open + ' / 共 ' + all.length + ' 条' : '';
+  $('#report-list').innerHTML = all.length
+    ? all.map(reportCard).join('')
+    : emptyBlock('还没有人举报', '有人举报时会出现在这里');
+}
+
+function renderAdminList() {
+  const me = githubName(state.user);
+  $('#admin-list').innerHTML = state.admins.length
+    ? state.admins.map((a) => {
+      const self = a.github_name.toLowerCase() === me;
+      return '<div class="admin-item">'
+        + '<div style="min-width:0">'
+        + '<p class="admin-name">' + esc(a.github_name) + (self ? '<span class="admin-self"> · 你</span>' : '') + '</p>'
+        + (a.note ? '<p class="admin-note">' + esc(a.note) + '</p>' : '')
+        + '</div>'
+        + (self
+          ? '<span class="admin-self">不可移除</span>'
+          : '<button type="button" class="btn-sm" data-admin-del="' + esc(a.id) + '">移除</button>')
+        + '</div>';
+    }).join('')
+    : '<p class="form-tip">名单是空的</p>';
+}
+
+function renderBanList() {
+  const list = state.bans;
+  $('#ban-list').innerHTML = list.length
+    ? list.map((b) => {
+      const day = b.created_at ? new Date(b.created_at).toLocaleDateString('zh-CN') : '';
+      return '<div class="admin-item">'
+        + '<div style="min-width:0">'
+        + '<p class="admin-name">' + esc(b.github_name) + '</p>'
+        + '<p class="admin-note">' + esc(b.reason || '未填原因') + (day ? ' · ' + esc(day) : '') + '</p>'
+        + '</div>'
+        + '<button type="button" class="btn-sm" data-ban-del="' + esc(b.github_name) + '">解除</button>'
+        + '</div>';
+    }).join('')
+    : '<p class="form-tip">还没有人进黑名单</p>';
+}
+
+function banFail(msg) {
+  const el = $('#ban-error');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+async function addBan() {
+  const nameInput = $('#ban-name-input');
+  const name = nameInput.value.trim().replace(/^@/, '');
+  const reason = $('#ban-reason-input').value.trim();
+  $('#ban-error').classList.add('hidden');
+
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/.test(name)) return banFail('填 GitHub 用户名，不要带链接');
+  if (name.toLowerCase() === githubName(state.user)) return banFail('不能拉黑自己');
+
+  const btn = $('#ban-add-btn');
+  btn.disabled = true;
+  try {
+    const { data, error } = await sb.rpc('ban_user', { p_name: name, p_reason: reason || null });
+    if (error) throw error;
+    const n = typeof data === 'number' ? data : 0;
+    nameInput.value = '';
+    $('#ban-reason-input').value = '';
+    toast(n > 0 ? '已拉黑，顺手撤下 ' + n + ' 条内容' : '已拉黑');
+    state.feedLoaded = false; loadTags(); loadFeed();
+    loadAdmin();
+  } catch (e) {
+    banFail(describeError(e));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function removeBan(name) {
+  try {
+    const { error } = await sb.rpc('unban_user', { p_name: name });
+    if (error) throw error;
+    toast('已解除');
+    loadAdmin();
+  } catch (e) {
+    banFail(describeError(e));
+  }
 }
 
 /* ---------- 卡片动作 ---------- */
@@ -593,9 +2153,21 @@ function findCommand(id) {
   return state.feed.find((c) => c.id === id) || state.mine.find((c) => c.id === id) || null;
 }
 
+function findReport(id) {
+  return state.reports.find((r) => r.id === id) || null;
+}
+
+// 剪贴板 API 在没有焦点/权限时会一直挂着不回，加个短超时兜底走 execCommand
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
+  ]);
+}
+
 async function copyText(text) {
   try {
-    await navigator.clipboard.writeText(text);
+    await withTimeout(navigator.clipboard.writeText(text), 900);
     return true;
   } catch (e) {
     try {
@@ -614,20 +2186,351 @@ async function copyText(text) {
   }
 }
 
-function report(c) {
-  const subject = '【指令社区】举报：' + c.title;
-  const body = '指令 ID：' + c.id + '\n'
-    + '指令名称：' + c.title + '\n'
-    + '投稿人：' + (c.author_name || '未知') + '\n'
-    + '系统 / 环境：' + (c.os || '') + ' / ' + (c.env || '') + '\n\n'
-    + '举报原因：\n';
-  location.href = 'mailto:' + CONFIG.REPORT_EMAIL
-    + '?subject=' + encodeURIComponent(subject)
-    + '&body=' + encodeURIComponent(body);
+/* ---------- 一键导入 ---------- */
+
+async function importCommand(c, btn) {
+  const original = '一键导入';
+  btn.disabled = true;
+  btn.textContent = '导入中…';
+
+  const payload = {
+    source: 'handeck-commands-hub',
+    id: c.id,
+    title: c.title,
+    description: c.description,
+    os: c.os,
+    env: c.env,
+    command: c.command_json,
+    tags: c.tags || [],
+    author_name: c.author_name || '',
+  };
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
+
+  try {
+    const res = await fetch(CONFIG.LOCAL_IMPORT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json().catch(() => ({}));
+    if (data && data.ok === false) throw new Error(data.error || '导入失败');
+
+    btn.textContent = '已导入';
+    toast('已导入到本机 HanDeck');
+    bumpImportCount(c);
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = original;
+    }, 1800);
+  } catch (e) {
+    clearTimeout(timer);
+    btn.disabled = false;
+    btn.textContent = original;
+    toast('没连上本机 HanDeck，先打开电脑端，或者点「复制」手动加');
+  }
+}
+
+async function bumpImportCount(c) {
+  if (!sb) return;
+  try {
+    const { data, error } = await sb.rpc('increment_import', { cmd_id: c.id });
+    if (error) throw error;
+    c.import_count = typeof data === 'number' ? data : (c.import_count || 0) + 1;
+    if (state.tab === 'feed') renderFeed();
+    const el = document.querySelector('[data-import-count]');
+    if (el && detailId === c.id) el.innerHTML = ic('download', 12) + '已导入 ' + c.import_count + ' 次';
+  } catch (e) {
+    // 计数失败不影响导入本身
+  }
+}
+
+/* ---------- 举报 ---------- */
+
+function openReport(c) {
+  if (!sb) {
+    banner('站点还没接上数据库，暂时提交不了举报。', 'error');
+    return;
+  }
+  state.reportTarget = c;
+  state.reportReason = '';
+  $('#report-target').textContent = c.title;
+  $('#report-note').value = '';
+  $('#report-error').classList.add('hidden');
+  paintReasons();
+  $('#report-modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeReport() {
+  $('#report-modal').classList.add('hidden');
+  syncBodyLock();
+  state.reportTarget = null;
+  state.reportReason = '';
+}
+
+function paintReasons() {
+  $$('.reason-btn').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.reason === state.reportReason);
+  });
+}
+
+async function submitReport() {
+  const c = state.reportTarget;
+  if (!c) return;
+  if (!state.reportReason) {
+    const el = $('#report-error');
+    el.textContent = '先选一个举报理由';
+    el.classList.remove('hidden');
+    return;
+  }
+
+  const btn = $('#report-submit');
+  btn.disabled = true;
+  btn.textContent = '正在提交…';
+
+  try {
+    const { error } = await sb.from('reports').insert({
+      command_id: c.id,
+      reason: state.reportReason,
+      note: $('#report-note').value.trim().slice(0, 500),
+      reporter_id: state.user ? state.user.id : null,
+      reporter_name: state.user ? displayName(state.user) : '未登录',
+    });
+    if (error) throw error;
+    closeReport();
+    toast('举报已提交，管理员会看');
+  } catch (e) {
+    const el = $('#report-error');
+    el.textContent = describeError(e);
+    el.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '提交举报';
+  }
+}
+
+/* ---------- 管理动作 ---------- */
+
+async function handleReport(reportId, act) {
+  const r = findReport(reportId);
+  if (!r) return;
+  const commandId = r.command_id;
+
+  try {
+    if (act === 'hide') {
+      const { error } = await sb.from('commands').update({ visibility: 'private' }).eq('id', commandId);
+      if (error) throw error;
+      await sb.from('reports').update({ status: 'done', handled_at: new Date().toISOString() }).eq('id', reportId);
+      toast('已下架');
+    } else if (act === 'delete') {
+      const { error } = await sb.from('commands').delete().eq('id', commandId);
+      if (error) throw error;
+      toast('指令已删除');
+    } else if (act === 'done' || act === 'dismiss') {
+      const { error } = await sb.from('reports')
+        .update({ status: act === 'done' ? 'done' : 'dismissed', handled_at: new Date().toISOString() })
+        .eq('id', reportId);
+      if (error) throw error;
+      toast(act === 'done' ? '已标记处理' : '已忽略');
+    }
+    state.feedLoaded = false;
+    loadTags();
+    loadAdmin();
+    loadFeed();
+  } catch (e) {
+    banner(describeError(e), 'error');
+  }
+}
+
+async function addAdmin() {
+  const input = $('#admin-name-input');
+  const name = input.value.trim().replace(/^@/, '');
+  const err = $('#admin-error');
+  err.classList.add('hidden');
+
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/.test(name)) {
+    err.textContent = '填 GitHub 用户名，不要带链接';
+    err.classList.remove('hidden');
+    return;
+  }
+  if (state.admins.some((a) => a.github_name.toLowerCase() === name.toLowerCase())) {
+    err.textContent = '这个用户名已经是管理员了';
+    err.classList.remove('hidden');
+    return;
+  }
+
+  try {
+    const { error } = await sb.from('admins').insert({ github_name: name, added_by: displayName(state.user) });
+    if (error) throw error;
+    input.value = '';
+    toast('已添加管理员');
+    loadAdmin();
+  } catch (e) {
+    err.textContent = describeError(e);
+    err.classList.remove('hidden');
+  }
+}
+
+async function removeAdmin(id) {
+  try {
+    const { error } = await sb.from('admins').delete().eq('id', id);
+    if (error) throw error;
+    toast('已移除');
+    loadAdmin();
+  } catch (e) {
+    $('#admin-error').textContent = describeError(e);
+    $('#admin-error').classList.remove('hidden');
+  }
+}
+
+/* ---------- 标签输入 ---------- */
+
+function renderTagBox() {
+  const box = $('#tag-box');
+  const input = $('#tag-input');
+  Array.from(box.querySelectorAll('[data-form-tag]')).forEach((n) => n.remove());
+
+  state.formTags.forEach((t) => {
+    const el = document.createElement('span');
+    el.className = 'form-tag';
+    el.dataset.formTag = t;
+    el.innerHTML = '<span>' + esc(t) + '</span>'
+      + '<button type="button" data-tag-del="' + esc(t) + '" aria-label="删掉">' + ic('x', 10) + '</button>';
+    box.insertBefore(el, input);
+  });
+}
+
+function addTag(raw) {
+  const t = String(raw || '').replace(/[,，\s]+/g, ' ').trim();
+  if (!t) return 'empty';
+  if (state.formTags.length >= 6) {
+    formFail('标签最多 6 个，先删一个再加');
+    return 'max';
+  }
+  if (state.formTags.some((x) => x.toLowerCase() === t.toLowerCase())) return 'dup';
+  state.formTags.push(t.slice(0, 20));
+  renderTagBox();
+  return 'ok';
+}
+
+/* ---------- 编辑弹层 ---------- */
+
+function setVisibility(v) {
+  if (state.isBanned && v === 'public') {
+    formFail('账号被限制上架，先存私有，管理员解除后就能公开');
+    return;
+  }
+  state.visibility = v;
+  $$('.vis-btn').forEach((b) => {
+    const active = b.dataset.vis === v;
+    const blocked = state.isBanned && b.dataset.vis === 'public';
+    b.disabled = blocked;
+    b.classList.toggle('is-active', active);
+    b.classList.toggle('hidden', false);
+    b.style.opacity = blocked ? '.45' : '';
+  });
+}
+
+function openEditor(cmd) {
+  state.editingId = cmd ? cmd.id : null;
+  $('#modal-title').textContent = cmd ? '编辑指令' : '新建指令';
+  $('#f-title').value = cmd ? cmd.title : '';
+  $('#f-desc').value = cmd ? cmd.description : '';
+  $('#f-os').value = cmd ? cmd.os : 'windows';
+  $('#f-env').value = cmd ? cmd.env : 'powershell';
+  $('#f-cmd').value = cmd ? cmd.command_json : '';
+  state.formTags = cmd && Array.isArray(cmd.tags) ? cmd.tags.slice(0, 6) : [];
+  $('#tag-input').value = '';
+  renderTagBox();
+  setVisibility(cmd ? cmd.visibility : 'private');
+  $('#form-error').classList.add('hidden');
+  $('#modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => $('#f-title').focus(), 50);
+}
+
+function closeEditor() {
+  $('#modal').classList.add('hidden');
+  syncBodyLock();
+  state.editingId = null;
+}
+
+function formFail(msg) {
+  const el = $('#form-error');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+async function saveCommand(ev) {
+  ev.preventDefault();
+  if (!sb || !state.user) return;
+
+  const title = $('#f-title').value.trim();
+  const description = $('#f-desc').value.trim();
+  const command = $('#f-cmd').value.trim();
+  const os = $('#f-os').value;
+  const env = $('#f-env').value;
+
+  if (!title) return formFail('指令名不能空着');
+  if (!description) return formFail('功能介绍不能空着，写清楚它做什么');
+  if (!command) return formFail('命令内容不能空着');
+
+  const rest = $('#tag-input').value.trim();
+  $('#tag-input').value = '';
+  $('#form-error').classList.add('hidden');
+  if (rest && addTag(rest) === 'max') return;
+
+  const btn = $('#save-btn');
+  btn.disabled = true;
+  btn.textContent = '正在保存…';
+
+  const payload = {
+    title,
+    description,
+    env,
+    os,
+    command_json: command,
+    tags: state.formTags.slice(),
+    visibility: state.visibility,
+    author_name: displayName(state.user),
+  };
+
+  try {
+    if (state.editingId) {
+      const { error } = await sb.from('commands').update(payload)
+        .eq('id', state.editingId).eq('owner_id', state.user.id);
+      if (error) throw error;
+    } else {
+      const { error } = await sb.from('commands').insert(payload);
+      if (error) throw error;
+    }
+    closeEditor();
+    toast(state.editingId ? '已保存' : '已创建');
+    state.mineLoaded = false;
+    state.feedLoaded = false;
+    loadTags();
+    await loadMine();
+    loadFeed();
+    if (detailId) renderDetail();
+  } catch (e) {
+    formFail(describeError(e));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '保存';
+  }
 }
 
 async function toggleVisibility(c, btn) {
   const next = c.visibility === 'public' ? 'private' : 'public';
+  if (next === 'public' && state.isBanned) {
+    toast('账号被限制上架，管理员解除后才能公开');
+    return;
+  }
   btn.disabled = true;
   try {
     const { error } = await sb.from('commands')
@@ -637,9 +2540,9 @@ async function toggleVisibility(c, btn) {
     if (error) throw error;
     c.visibility = next;
     renderMine();
+    if (detailId === c.id) renderDetail();
     toast(next === 'public' ? '已上架到广场' : '已撤下');
-    state.feedLoaded = false;
-    if (state.tab === 'feed') loadFeed();
+    state.feedLoaded = false; loadTags(); loadFeed();
   } catch (e) {
     btn.disabled = false;
     banner(describeError(e), 'error');
@@ -668,114 +2571,62 @@ async function doDelete(c) {
     if (error) throw error;
     state.mine = state.mine.filter((x) => x.id !== c.id);
     renderMine();
+    if (detailId === c.id) closeDetail();
     toast('已删除');
-    state.feedLoaded = false;
-    if (state.tab === 'feed') loadFeed();
+    state.feedLoaded = false; loadTags(); loadFeed();
   } catch (e) {
     banner(describeError(e), 'error');
   }
 }
 
-/* ---------- 编辑弹层 ---------- */
-
-function setVisibility(v) {
-  state.visibility = v;
-  $$('.vis-btn').forEach((b) => {
-    const active = b.dataset.vis === v;
-    b.className = 'vis-btn h-9 px-4 rounded-full border text-[13px] transition duration-100 ease-out active:scale-95 '
-      + (active ? 'bg-miBlue text-white border-miBlue' : 'bg-miCard text-miSub border-miBorder');
-  });
-}
-
-function openEditor(cmd) {
-  state.editingId = cmd ? cmd.id : null;
-  $('#modal-title').textContent = cmd ? '编辑指令' : '新建指令';
-  $('#f-title').value = cmd ? cmd.title : '';
-  $('#f-desc').value = cmd ? cmd.description : '';
-  $('#f-os').value = cmd ? cmd.os : 'windows';
-  $('#f-env').value = cmd ? cmd.env : 'powershell';
-  $('#f-cmd').value = cmd ? cmd.command_json : '';
-  setVisibility(cmd ? cmd.visibility : 'private');
-  $('#form-error').classList.add('hidden');
-  $('#modal').classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
-  setTimeout(() => $('#f-title').focus(), 50);
-}
-
-function closeEditor() {
-  $('#modal').classList.add('hidden');
-  document.body.style.overflow = '';
-  state.editingId = null;
-}
-
-function formFail(msg) {
-  const el = $('#form-error');
-  el.textContent = msg;
-  el.classList.remove('hidden');
-}
-
-async function saveCommand(ev) {
-  ev.preventDefault();
-  if (!sb || !state.user) return;
-
-  const title = $('#f-title').value.trim();
-  const description = $('#f-desc').value.trim();
-  const command = $('#f-cmd').value.trim();
-  const os = $('#f-os').value;
-  const env = $('#f-env').value;
-
-  if (!title) return formFail('指令名不能空着');
-  if (!description) return formFail('功能介绍不能空着，写清楚它做什么');
-  if (!command) return formFail('命令内容不能空着');
-
-  const btn = $('#save-btn');
-  btn.disabled = true;
-  btn.textContent = '正在保存…';
-
-  const payload = {
-    title,
-    description,
-    env,
-    os,
-    command_json: command,
-    visibility: state.visibility,
-    author_name: displayName(state.user),
-  };
-
-  try {
-    if (state.editingId) {
-      const { error } = await sb.from('commands').update(payload)
-        .eq('id', state.editingId).eq('owner_id', state.user.id);
-      if (error) throw error;
-    } else {
-      const { error } = await sb.from('commands').insert(payload);
-      if (error) throw error;
-    }
-    closeEditor();
-    toast(state.editingId ? '已保存' : '已创建');
-    state.mineLoaded = false;
-    state.feedLoaded = false;
-    await loadMine();
-    if (state.tab === 'mine') renderMine();
-    loadFeed();
-  } catch (e) {
-    formFail(describeError(e));
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '保存';
-  }
-}
-
 /* ---------- 事件 ---------- */
+
+function resetFilters() {
+  state.os = 'all';
+  state.env = 'all';
+  state.tags = [];
+  state.q = '';
+  state.page = 1;
+  $('#search-input').value = '';
+  syncSearchClear();
+  renderFilters();
+  loadFeed();
+  toast('筛选已重置');
+}
 
 function bind() {
   $('#login-btn').addEventListener('click', login);
   $('#logout-btn').addEventListener('click', logout);
+
+  let searchTimer = null;
+  const runSearch = () => {
+    state.page = 1;
+    state.minePage = 1;
+    if (state.tab === 'mine') loadMine();
+    else if (state.tab === 'feed') loadFeed();
+  };
+
+  $('#search-input').addEventListener('input', (e) => {
+    state.q = e.target.value.trim();
+    syncSearchClear();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 300);
+  });
+
+  $('#search-clear').addEventListener('click', () => {
+    state.q = '';
+    $('#search-input').value = '';
+    syncSearchClear();
+    clearTimeout(searchTimer);
+    runSearch();
+    $('#search-input').focus();
+  });
+
   $('#refresh-btn').addEventListener('click', () => {
-    state.feedLoaded = false;
-    loadFeed();
+    state.feedLoaded = false; loadTags(); loadFeed();
     toast('已刷新');
   });
+  $('#reset-btn').addEventListener('click', resetFilters);
   $('#new-btn').addEventListener('click', () => openEditor(null));
   $('#modal-close').addEventListener('click', closeEditor);
   $('#modal-cancel').addEventListener('click', closeEditor);
@@ -785,23 +2636,182 @@ function bind() {
     if (e.target === $('#modal')) closeEditor();
   });
 
-  $$('.vis-btn').forEach((b) => b.addEventListener('click', () => setVisibility(b.dataset.vis)));
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !$('#modal').classList.contains('hidden')) closeEditor();
+  // 标签二级选择框
+  $('#tag-more-btn').addEventListener('click', openTagPicker);
+  $('#tag-modal-close').addEventListener('click', closeTagPicker);
+  $('#tag-done').addEventListener('click', () => {
+    closeTagPicker();
+    if (state.tab === 'feed') loadFeed();
+  });
+  $('#tag-clear').addEventListener('click', () => {
+    state.tags = [];
+    state.page = 1;
+    renderFilters();
+    renderTagPicker();
+  });
+  $('#tag-search').addEventListener('input', (e) => {
+    state.tagSearch = e.target.value.trim();
+    renderTagPicker();
+  });
+  $('#tag-modal').addEventListener('click', (e) => {
+    if (e.target === $('#tag-modal')) closeTagPicker();
   });
 
-  document.querySelectorAll('.tab-btn').forEach((b) => {
+  $('#detail-modal').addEventListener('click', (e) => {
+    if (e.target.closest('[data-detail-close]') || e.target === $('#detail-modal')) closeDetail();
+  });
+
+  $('#report-close').addEventListener('click', closeReport);
+  $('#report-cancel').addEventListener('click', closeReport);
+  $('#report-submit').addEventListener('click', submitReport);
+  $('#report-modal').addEventListener('click', (e) => {
+    if (e.target === $('#report-modal')) closeReport();
+  });
+
+  $('#admin-add-btn').addEventListener('click', addAdmin);
+  $('#admin-name-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addAdmin(); }
+  });
+
+  $('#ban-add-btn').addEventListener('click', addBan);
+  $('#ban-name-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addBan(); }
+  });
+  $('#ban-reason-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addBan(); }
+  });
+
+  $$('.reason-btn').forEach((b) => b.addEventListener('click', () => {
+    state.reportReason = b.dataset.reason;
+    paintReasons();
+    $('#report-error').classList.add('hidden');
+  }));
+
+  $$('.vis-btn').forEach((b) => b.addEventListener('click', () => setVisibility(b.dataset.vis)));
+
+  $('#tag-input').addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
+    if (e.key === 'Enter' || e.key === ',' || e.key === '，') {
+      e.preventDefault();
+      addTag(e.target.value);
+      e.target.value = '';
+      return;
+    }
+    if (e.key === 'Backspace' && !e.target.value && state.formTags.length) {
+      state.formTags.pop();
+      renderTagBox();
+    }
+  });
+
+  $('#tag-box').addEventListener('click', (e) => {
+    const del = e.target.closest('[data-tag-del]');
+    if (del) {
+      state.formTags = state.formTags.filter((t) => t !== del.dataset.tagDel);
+      renderTagBox();
+      return;
+    }
+    $('#tag-input').focus();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    // 一次只关最上面那层
+    if (!$('#report-modal').classList.contains('hidden')) return closeReport();
+    if (!$('#modal').classList.contains('hidden')) return closeEditor();
+    if (!$('#tag-modal').classList.contains('hidden')) return closeTagPicker();
+    if (!$('#detail-modal').classList.contains('hidden')) return closeDetail();
+  });
+
+  $$('.tab-btn').forEach((b) => {
     b.addEventListener('click', () => switchTab(b.dataset.tab));
   });
 
+  document.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-pagesize]');
+    if (!sel) return;
+    const n = Math.min(50, Math.max(20, parseInt(sel.value, 10) || 20));
+    if (sel.dataset.pagesize === 'feed') {
+      state.pageSize = n;
+      state.page = 1;
+      loadFeed();
+    } else {
+      state.minePageSize = n;
+      state.minePage = 1;
+      loadMine();
+    }
+  });
+
   document.addEventListener('click', (e) => {
+    // 标签：侧栏与二级选择框共用一个切换逻辑
+    const pick = e.target.closest('[data-tag]');
+    if (pick) {
+      toggleTag(pick.dataset.tag);
+      return;
+    }
+
+    const s = e.target.closest('[data-sort]');
+    if (s) {
+      state.sort = s.dataset.sort;
+      state.page = 1;
+      renderSort();
+      loadFeed();
+      return;
+    }
+
+    const pg = e.target.closest('[data-page]');
+    if (pg) {
+      const kind = pg.dataset.pager;
+      const dir = pg.dataset.page;
+      if (kind === 'feed') {
+        const pages = Math.max(1, Math.ceil(state.total / state.pageSize));
+        const next = dir === 'next' ? Math.min(pages, state.page + 1) : Math.max(1, state.page - 1);
+        if (next === state.page) return;
+        state.page = next;
+        state.feedLoaded = false;
+        loadFeed();
+      } else {
+        const pages = Math.max(1, Math.ceil(state.mineTotal / state.minePageSize));
+        const next = dir === 'next' ? Math.min(pages, state.minePage + 1) : Math.max(1, state.minePage - 1);
+        if (next === state.minePage) return;
+        state.minePage = next;
+        state.mineLoaded = false;
+        loadMine();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     const f = e.target.closest('[data-filter]');
     if (f) {
-      state[f.dataset.filter] = f.dataset.value;
+      const key = f.dataset.filter;
+      state[key] = f.dataset.value;
+      if (key === 'mineVis') {
+        renderMineFilters();
+        state.minePage = 1;
+        loadMine();
+        return;
+      }
       renderFilters();
-      state.feedLoaded = false;
+      state.page = 1;
       loadFeed();
+      return;
+    }
+
+    const admDel = e.target.closest('[data-admin-del]');
+    if (admDel) {
+      removeAdmin(admDel.dataset.adminDel);
+      return;
+    }
+
+    const banDel = e.target.closest('[data-ban-del]');
+    if (banDel) {
+      removeBan(banDel.dataset.banDel);
+      return;
+    }
+
+    const admAct = e.target.closest('[data-admin-act]');
+    if (admAct) {
+      handleReport(admAct.dataset.id, admAct.dataset.adminAct);
       return;
     }
 
@@ -811,11 +2821,19 @@ function bind() {
     if (!c) return;
 
     switch (b.dataset.act) {
+      case 'open':
+        // 拖着选中文字时不弹窗，方便直接在卡上复制片段
+        if (String(window.getSelection() || '').trim()) return;
+        openDetail(b.dataset.id);
+        break;
       case 'copy':
         copyText(c.command_json).then((ok) => toast(ok ? '命令已复制' : '复制没成功，长按代码块手动复制'));
         break;
+      case 'import':
+        importCommand(c, b);
+        break;
       case 'report':
-        report(c);
+        openReport(c);
         break;
       case 'edit':
         openEditor(c);
