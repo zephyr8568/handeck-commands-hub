@@ -20,6 +20,7 @@ create table if not exists public.commands (
   tags         text[]      not null default '{}',
   icon         text,
   tone         text,
+  card         jsonb,
   visibility   text        not null default 'private',
   import_count integer     not null default 0,
   created_at   timestamptz not null default now(),
@@ -34,6 +35,9 @@ alter table public.commands add column if not exists import_count  integer     n
 alter table public.commands add column if not exists icon         text;
 -- 图标颜色：blue / teal / violet / orange / green / rose，空着同样按第一个标签自动配
 alter table public.commands add column if not exists tone         text;
+-- 卡片形态：操作类型、宽度、运行方式、终端窗口、安全确认、回执、开关两条命令、滑块参数。
+-- 值和 HanDeck 编辑器写进 orderlist.json 的字段同名，导入时原样落盘。
+alter table public.commands add column if not exists card         jsonb;
 
 
 -- ---------- 2. 约束 ----------
@@ -76,7 +80,18 @@ alter table public.commands add constraint commands_icon_chk
 
 alter table public.commands drop constraint if exists commands_tone_chk;
 alter table public.commands add constraint commands_tone_chk
-  check (tone is null or tone in ('blue', 'teal', 'violet', 'orange', 'green', 'rose'));
+  check (tone is null
+         or tone ~ '^#[0-9a-f]{6}$'
+         or tone in ('blue', 'teal', 'violet', 'orange', 'green', 'rose'));
+
+-- card 只收对象，且不能无限大：开关卡要把两条命令一起放进 card，所以上限比
+-- command_json 的两倍还宽一点
+alter table public.commands drop constraint if exists commands_card_chk;
+alter table public.commands add constraint commands_card_chk
+  check (
+    card is null
+    or (jsonb_typeof(card) = 'object' and octet_length(card::text) <= 60000)
+  );
 
 
 -- ---------- 3. 索引 ----------
@@ -623,7 +638,8 @@ comment on column public.commands.os           is '系统分类：windows / linu
 comment on column public.commands.command_json is '导入命令 / JSON 文本';
 comment on column public.commands.tags         is '自定义标签，最多 6 个';
 comment on column public.commands.icon         is '卡片图标，取 assets/icons.js 里的图标名；空着按第一个标签自动配';
-comment on column public.commands.tone         is '图标颜色：blue / teal / violet / orange / green / rose；空着按第一个标签自动配';
+comment on column public.commands.tone         is '图标颜色：预设色名 blue / teal / violet / orange / green / rose，或自定义 #rrggbb；空着按第一个标签自动配';
+comment on column public.commands.card         is '卡片形态：type / span / _wait / _hidden / _receipt / require_confirm / confirm_msg / _exec_on / _exec_off / min / max / step / unit / value，字段名与 orderlist.json 一致；为空时按普通按钮卡导入';
 comment on column public.commands.visibility   is 'public 公开在广场，private 只有作者自己看得见';
 comment on column public.commands.import_count is '被「一键导入」成功的次数，热门排序按它排';
 comment on column public.commands.like_count   is '被点赞的次数，由 likes 的触发器维护';
@@ -718,6 +734,10 @@ comment on column public.comments.author_name  is '评论时的 GitHub 用户名
 -- 自检：四项策略都在
 --   select policyname, cmd from pg_policies
 --    where schemaname = 'public' and tablename = 'commands' order by cmd;
+--
+-- 看看投稿用了哪些卡片形态：
+--   select coalesce(card ->> 'type', 'button') as type, count(*)
+--     from public.commands group by 1 order by 2 desc;
 --
 -- 自检：管理员函数认得你
 --   select public.is_admin();

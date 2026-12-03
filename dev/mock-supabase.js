@@ -40,8 +40,14 @@
     command_json: r[4],
     tags: r[5],
     visibility: 'public',
-    // 前几条模拟作者选过图标颜色，其余留空走按标签自动配
-    tone: ['rose', 'blue', '', 'violet', 'teal', 'orange'][i] || null,
+    // 前几条模拟作者选过图标颜色（含自定义色值），其余留空走按标签自动配
+    tone: ['rose', '#ff2d55', '', '#7c5cff', 'teal', '#00b8d9'][i] || null,
+    // 演示卡片形态：一条带确认的按钮卡 + 一条开关卡，其余按普通按钮卡
+    card: i === 0
+      ? { type: 'button', span: 2, require_confirm: true, confirm_msg: '清空回收站后无法恢复，要继续吗？', _wait: true, _hidden: true, _receipt: true }
+      : (i === 1
+        ? { type: 'toggle', span: 1, _exec_on: 'taskkill /f /im explorer.exe', _exec_off: 'start explorer.exe', _wait: false, _hidden: true, _receipt: false, value: false }
+        : null),
     import_count: r[6],
     like_count: 0,
     comment_count: 0,

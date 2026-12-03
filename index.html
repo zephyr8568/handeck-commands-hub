@@ -337,21 +337,17 @@ img { display: block; }
 .cmd-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-hover); }
 
 .cmd-head { display: flex; align-items: flex-start; gap: 9px; }
+/* 主图标配色：预设色名和自定义 #rrggbb 都落成 --tone / --tone-soft 两个变量 */
 .cmd-icon {
   width: 38px; height: 38px;
   border-radius: 11px;
   display: grid; place-items: center;
   flex: none;
   border: 1px solid rgba(15, 23, 42, .05);
+  background: var(--tone-soft, var(--blue-soft));
+  color: var(--tone, var(--blue));
 }
 .cmd-icon svg { width: 19px; height: 19px; }
-.tone-blue { background: var(--blue-soft); color: var(--blue); }
-.tone-orange { background: var(--orange-soft); color: var(--orange); }
-.tone-green { background: var(--green-soft); color: var(--green); }
-.tone-rose { background: var(--red-soft); color: var(--red); }
-.tone-violet { background: var(--violet-soft); color: var(--violet); }
-.tone-teal { background: var(--teal-soft); color: var(--teal); }
-
 .cmd-headtext { min-width: 0; flex: 1; }
 .cmd-title {
   margin: 0;
@@ -362,6 +358,14 @@ img { display: block; }
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .cmd-by { margin: 3px 0 0; font-size: 11.5px; color: var(--text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.by-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; line-height: inherit;
+  border-bottom: 1px dashed transparent;
+  cursor: pointer;
+}
+.by-btn:hover { color: var(--blue); border-bottom-color: currentColor; }
 
 .like-btn {
   display: inline-flex; align-items: center; gap: 4px;
@@ -633,6 +637,27 @@ img { display: block; }
 .tag-box .form-tag button:hover { background: var(--bg-soft); }
 .tag-box .form-tag svg { width: 10px; height: 10px; }
 
+/* 已有标签：点一下加进上面的输入框，避免自己造重名标签 */
+.tag-quick {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  max-height: 104px;
+  overflow-y: auto;
+  padding: 7px 8px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border);
+  background: var(--surface);
+}
+.tag-quick-title { font-size: 11px; color: var(--text-mute); margin-right: 2px; }
+.tag-quick-empty { font-size: 11.5px; color: var(--text-mute); }
+.tag-quick-item {
+  height: 28px; padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 12px; color: var(--text-sub);
+}
+.tag-quick-item:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+
 .pill-group { display: flex; gap: 7px; flex-wrap: wrap; }
 .pill-btn {
   height: 34px; padding: 0 14px;
@@ -648,6 +673,15 @@ img { display: block; }
 .pill-btn.is-active { background: var(--blue); border-color: var(--blue); color: #fff; }
 .pill-btn:disabled { opacity: .45; cursor: default; }
 .pill-btn.is-danger { border-color: #F5D2D2; background: var(--red-soft); color: var(--red); }
+
+/* ---------- 卡片形态 ---------- */
+.card-opts { display: flex; flex-direction: column; gap: 9px; }
+.card-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.card-opt > span { font-size: 12px; color: var(--text-mute); }
+.card-opt .pill-btn { height: 30px; padding: 0 11px; font-size: 12px; }
+.card-hint { margin: 0; font-size: 11.5px; color: var(--text-mute); }
+.slider-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.slider-grid .field > label { font-size: 11.5px; }
 
 /* 详情弹层：比其他弹层低一层，从详情里点「编辑」时编辑器要盖在上面 */
 .modal-mask.detail-mask { z-index: 55; }
@@ -718,6 +752,20 @@ img { display: block; }
 .icon-btn svg { width: 14px; height: 14px; }
 .modal-actions { display: flex; gap: 9px; }
 .modal-actions > * { flex: 1; }
+
+/* 点投稿人：两种去处，筛选或者 GitHub 主页 */
+.author-actions { display: flex; flex-direction: column; gap: 8px; }
+.author-act {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  text-align: left;
+}
+.author-act:hover { border-color: var(--border-strong); background: var(--surface); }
+.author-act-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+.author-act-sub { font-size: 11.5px; color: var(--text-mute); }
 .btn-outline {
   display: inline-flex; align-items: center; justify-content: center;
   height: 40px; padding: 0 14px;
@@ -780,7 +828,7 @@ img { display: block; }
 .io-btn.is-solid:hover:not(:disabled) { background: var(--blue-hover); color: #fff; }
 
 .icon-field { display: flex; align-items: center; gap: 9px; }
-/* 预览块用 :where 把权重压到 0，作者选了颜色时 .tone-* 的配色才能盖过来 */
+/* 预览块用 :where 保持零权重，作者选的颜色由内联 --tone 覆盖 */
 :where(.icon-chip) {
   width: 40px; height: 40px; flex: none;
   border-radius: var(--radius-md);
@@ -791,28 +839,145 @@ img { display: block; }
 }
 .icon-chip svg { width: 20px; height: 20px; }
 
-/* 图标颜色：六个色块 + 跟随标签 */
-.tone-field { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 9px; }
-.tone-cell {
-  height: 32px; min-width: 32px; padding: 0 8px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  display: grid; place-items: center;
-  transition: border-color .13s ease, box-shadow .13s ease, background-color .13s ease;
+/* 颜色选择器：预设色板 + 自定义（色相 / 亮度）两段，底部显示当前色值 */
+.cp1-card {
+  width: 100%;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid #F1F3F6;
+  background: #FAFBFD;
+  color: #111827;
+  box-sizing: border-box;
 }
-.tone-cell .tone-dot { width: 15px; height: 15px; border-radius: 50%; background: currentColor; }
-.tone-cell:hover { border-color: var(--border-strong); }
-.tone-cell.is-active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px currentColor; }
-.tone-cell.tone-auto {
-  padding: 0 12px; border-radius: 999px;
+.cp1-card * { box-sizing: border-box; }
+.cp1-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.cp1-title { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+.cp1-seg {
+  position: relative;
+  display: grid; grid-template-columns: 1fr 1fr;
+  width: 124px; padding: 3px;
+  border-radius: 999px;
+  background: #F1F3F6;
+}
+.cp1-seg-indicator {
+  position: absolute; top: 3px; left: 3px;
+  width: calc(50% - 3px); height: calc(100% - 6px);
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .08);
+  transition: transform .24s cubic-bezier(.16, 1, .3, 1);
+}
+.cp1-seg[data-tab="custom"] .cp1-seg-indicator { transform: translateX(100%); }
+.cp1-seg-btn {
+  position: relative; z-index: 1;
+  padding: 5px 0;
+  border: 0; background: transparent;
+  font-size: 12px; font-weight: 500;
+  color: #6B7280;
+  cursor: pointer;
+  transition: color .2s;
+}
+.cp1-seg-btn.active { color: #111827; font-weight: 600; }
+.cp1-panel { display: none; }
+.cp1-panel.active { display: block; animation: cp1Fade .2s ease; }
+@keyframes cp1Fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.cp1-group { margin-bottom: 14px; }
+.cp1-group:last-of-type { margin-bottom: 10px; }
+.cp1-group-label { margin-bottom: 9px; font-size: 12px; font-weight: 500; color: #8C95A4; }
+.cp1-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.cp1-swatch {
+  position: relative;
+  width: 36px; height: 36px;
+  padding: 0; border: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .2s ease;
+}
+.cp1-swatch:hover { transform: scale(1.08); }
+.cp1-swatch.active { box-shadow: 0 0 0 2.5px #FAFBFD, 0 0 0 4.5px var(--swatch-color); }
+.cp1-swatch svg {
+  width: 16px; height: 16px;
+  opacity: 0; transform: scale(.6);
+  transition: all .18s ease;
+  color: #fff;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .18));
+}
+.cp1-swatch.active svg { opacity: 1; transform: scale(1); }
+/* 跟随标签：社区专用，选中表示交回按第一个标签自动配 */
+.cp1-auto {
+  height: 30px; padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #E5E7EB;
+  background: #fff;
   font-size: 12px; font-weight: 600;
-  color: var(--text-sub); background: var(--surface);
+  color: #6B7280;
 }
-.tone-cell.tone-auto.is-active {
-  color: var(--text); background: var(--bg-soft);
-  border-color: var(--border-strong); box-shadow: none;
+.cp1-auto.is-active { background: #111827; border-color: #111827; color: #fff; }
+.cp1-slider-row { margin-bottom: 12px; }
+.cp1-slider-row:last-child { margin-bottom: 2px; }
+.cp1-slider-head { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 12px; color: #6B7280; }
+.cp1-range {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 10px;
+  border-radius: 999px;
+  outline: none; cursor: pointer;
 }
-.tone-field.is-off { opacity: .45; }
+.cp1-range-hue {
+  background: linear-gradient(90deg, #FF3B30, #FF9500, #FFCC00, #34C759, #00C7BE, #007AFF, #5856D6, #AF52DE, #FF2D55, #FF3B30);
+}
+.cp1-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .24);
+  cursor: pointer;
+}
+.cp1-range::-moz-range-thumb {
+  width: 18px; height: 18px;
+  border: 2px solid #fff; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .24);
+  cursor: pointer;
+}
+.cp1-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid #F1F3F6;
+}
+.cp1-hex-wrap { display: flex; align-items: center; gap: 10px; }
+.cp1-dot {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #0D84FF;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
+}
+.cp1-hex-input {
+  width: 84px; padding: 2px 4px;
+  border: 0; border-radius: 6px;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 14px; font-weight: 500;
+  color: #1F2937;
+  outline: none;
+  text-transform: uppercase;
+}
+.cp1-hex-input:focus { background: #F3F4F6; }
+.cp1-copy-btn {
+  width: 30px; height: 30px;
+  border: 0; border-radius: 9px;
+  background: #F4F5F7;
+  color: #4B5563;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all .16s ease;
+}
+.cp1-copy-btn:hover { background: #E5E7EB; color: #111827; }
+.cp1-card.is-off { opacity: .45; cursor: not-allowed; }
 .icon-name { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .icon-picker { display: flex; flex-direction: column; gap: 10px; max-height: 46vh; overflow-y: auto; padding-right: 4px; }
@@ -1069,6 +1234,32 @@ img { display: block; }
   <p>这里只是别人写的命令文本，导入后会真的在你电脑上执行，看懂了再用</p>
 </footer>
 
+<!-- ============ 投稿人操作弹层 ============ -->
+<div id="author-modal" class="modal-mask hidden">
+  <div class="modal-card is-narrow">
+    <div class="modal-head">
+      <div>
+        <h2 id="author-title"></h2>
+        <p>命令都是 TA 传到广场的</p>
+      </div>
+      <button id="author-close" type="button" class="icon-btn" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="author-actions">
+      <button type="button" class="author-act" data-author-act="filter">
+        <span class="author-act-title">只看 TA 的命令</span>
+        <span class="author-act-sub">把名字填进搜索框，广场就只剩 TA 的投稿</span>
+      </button>
+      <button type="button" class="author-act" data-author-act="github">
+        <span class="author-act-title">打开 GitHub 主页</span>
+        <span class="author-act-sub" id="author-github-url"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ 标签多选弹层 ============ -->
 <div id="tag-modal" class="modal-mask hidden">
   <div class="modal-card is-narrow">
@@ -1125,11 +1316,100 @@ img { display: block; }
       </div>
 
       <div class="field">
-        <label for="f-cmd">命令</label>
+        <label for="f-cmd" id="f-cmd-label">命令</label>
         <textarea id="f-cmd" class="textarea" rows="6" spellcheck="false"
           placeholder="粘贴编辑器里复制出来的卡片，或者直接粘命令原文"
           style="font-family:var(--mono); font-size:12.5px"></textarea>
+        <p class="form-tip" id="f-cmd-tip"></p>
       </div>
+
+      <div class="field hidden" id="f-cmd-off-field">
+        <label for="f-cmd-off">关闭时执行</label>
+        <textarea id="f-cmd-off" class="textarea" rows="4" spellcheck="false"
+          placeholder="开关拨回「关」时跑这条命令，只写打开时的命令也能用"
+          style="font-family:var(--mono); font-size:12.5px"></textarea>
+      </div>
+
+      <div class="field hidden" id="slider-field">
+        <span style="font-size:12px; color:var(--text-mute)">滑块范围</span>
+        <div class="slider-grid">
+          <div class="field">
+            <label for="f-min">最小值</label>
+            <input id="f-min" class="input" type="number" value="0">
+          </div>
+          <div class="field">
+            <label for="f-max">最大值</label>
+            <input id="f-max" class="input" type="number" value="100">
+          </div>
+          <div class="field">
+            <label for="f-step">步长</label>
+            <input id="f-step" class="input" type="number" min="1" value="1">
+          </div>
+          <div class="field">
+            <label for="f-unit">单位</label>
+            <input id="f-unit" class="input" maxlength="6" placeholder="%">
+          </div>
+          <div class="field">
+            <label for="f-value">初始值</label>
+            <input id="f-value" class="input" type="number" value="50">
+          </div>
+        </div>
+      </div>
+
+      <div class="field" id="card-field">
+        <span style="font-size:12px; color:var(--text-mute)">手机上的样子</span>
+        <div class="card-opts">
+          <div class="card-opt">
+            <span>操作类型</span>
+            <div class="pill-group" id="seg-type">
+              <button type="button" class="pill-btn" data-type="button">按钮</button>
+              <button type="button" class="pill-btn" data-type="toggle">开关</button>
+              <button type="button" class="pill-btn" data-type="slider">滑块</button>
+            </div>
+          </div>
+          <div class="card-opt">
+            <span>宽度</span>
+            <div class="pill-group" id="seg-span">
+              <button type="button" class="pill-btn" data-span="1">半宽</button>
+              <button type="button" class="pill-btn" data-span="2">整行</button>
+            </div>
+          </div>
+          <div class="card-opt">
+            <span>运行方式</span>
+            <div class="pill-group" id="seg-wait">
+              <button type="button" class="pill-btn" data-wait="0">启动即走</button>
+              <button type="button" class="pill-btn" data-wait="1">等待完成</button>
+            </div>
+          </div>
+          <div class="card-opt">
+            <span>终端窗口</span>
+            <div class="pill-group" id="seg-window">
+              <button type="button" class="pill-btn" data-window="hidden">隐藏</button>
+              <button type="button" class="pill-btn" data-window="normal">显示</button>
+            </div>
+          </div>
+          <div class="card-opt" id="confirm-row">
+            <span>安全确认</span>
+            <div class="pill-group" id="seg-confirm">
+              <button type="button" class="pill-btn" data-confirm="0">直接执行</button>
+              <button type="button" class="pill-btn" data-confirm="1">先确认</button>
+            </div>
+          </div>
+          <div class="field hidden" id="confirm-msg-field">
+            <label for="f-confirm-msg">确认文案</label>
+            <input id="f-confirm-msg" class="input" maxlength="40" placeholder="确定要关机吗？请先保存文档">
+          </div>
+          <div class="card-opt">
+            <span>显示回执</span>
+            <div class="pill-group" id="seg-receipt">
+              <button type="button" class="pill-btn" data-receipt="0">不显示</button>
+              <button type="button" class="pill-btn" data-receipt="1">显示输出</button>
+            </div>
+          </div>
+        </div>
+        <p class="card-hint" id="card-hint"></p>
+      </div>
+      <p id="card-tip" class="form-tip hidden">站点的数据库还没升级，跑一遍 supabase_init.sql 就能设置这些</p>
 
       <div class="field">
         <span style="font-size:12px; color:var(--text-mute)">图标</span>
@@ -1138,14 +1418,51 @@ img { display: block; }
           <span id="icon-name" class="icon-name">按第一个标签自动配</span>
           <button type="button" id="icon-pick-btn" class="io-btn">选择图标</button>
         </div>
-        <div class="tone-field" id="tone-field" role="group" aria-label="图标颜色">
-          <button type="button" class="tone-cell tone-auto is-active" data-tone="" aria-pressed="true">跟随标签</button>
-          <button type="button" class="tone-cell tone-blue" data-tone="blue" title="蓝" aria-label="蓝" aria-pressed="false"><span class="tone-dot"></span></button>
-          <button type="button" class="tone-cell tone-teal" data-tone="teal" title="青" aria-label="青" aria-pressed="false"><span class="tone-dot"></span></button>
-          <button type="button" class="tone-cell tone-violet" data-tone="violet" title="紫" aria-label="紫" aria-pressed="false"><span class="tone-dot"></span></button>
-          <button type="button" class="tone-cell tone-orange" data-tone="orange" title="橙" aria-label="橙" aria-pressed="false"><span class="tone-dot"></span></button>
-          <button type="button" class="tone-cell tone-green" data-tone="green" title="绿" aria-label="绿" aria-pressed="false"><span class="tone-dot"></span></button>
-          <button type="button" class="tone-cell tone-rose" data-tone="rose" title="玫红" aria-label="玫红" aria-pressed="false"><span class="tone-dot"></span></button>
+        <div class="cp1-card" id="tone-picker" data-color-picker>
+          <div class="cp1-header">
+            <span class="cp1-title">颜色</span>
+            <div class="cp1-seg" data-tab="preset">
+              <div class="cp1-seg-indicator"></div>
+              <button type="button" class="cp1-seg-btn active" data-target="preset">预设</button>
+              <button type="button" class="cp1-seg-btn" data-target="custom">自定义</button>
+            </div>
+          </div>
+
+          <div class="cp1-panel active" data-panel="preset">
+            <div class="cp1-group">
+              <div class="cp1-group-label">活力</div>
+              <div class="cp1-swatches" data-group="vibrant"></div>
+            </div>
+            <div class="cp1-group">
+              <div class="cp1-group-label">柔和</div>
+              <div class="cp1-swatches" data-group="pastel"></div>
+            </div>
+            <button type="button" class="cp1-auto" id="tone-auto">跟随标签</button>
+          </div>
+
+          <div class="cp1-panel" data-panel="custom">
+            <div class="cp1-slider-row">
+              <div class="cp1-slider-head"><span>色相</span><span class="cp1-hue-val">211°</span></div>
+              <input type="range" class="cp1-range cp1-range-hue" min="0" max="360" value="211" aria-label="色相">
+            </div>
+            <div class="cp1-slider-row">
+              <div class="cp1-slider-head"><span>亮度</span><span class="cp1-light-val">53%</span></div>
+              <input type="range" class="cp1-range cp1-range-light" min="20" max="85" value="53" aria-label="亮度">
+            </div>
+          </div>
+
+          <div class="cp1-footer">
+            <div class="cp1-hex-wrap">
+              <span class="cp1-dot"></span>
+              <input type="text" class="cp1-hex-input" value="#0D84FF" maxlength="7" aria-label="HEX 颜色值" spellcheck="false">
+            </div>
+            <button type="button" class="cp1-copy-btn" title="复制色值" aria-label="复制色值">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+          </div>
         </div>
         <p id="icon-tip" class="form-tip hidden">数据库还没有 icon 字段，先跑一遍 supabase_init.sql 再来选图标</p>
         <p id="tone-tip" class="form-tip hidden">数据库还没有 tone 字段，跑一遍 supabase_init.sql 就能选颜色</p>
@@ -1168,11 +1485,15 @@ img { display: block; }
           </select>
         </div>
       </div>
+      <p class="form-tip hidden" id="os-tip">本机 HanDeck 只跑 Windows：选别的系统还能保存，但「一键导入」会被拒绝，只能复制命令手动用。</p>
 
       <div class="field">
         <label for="tag-input">标签（最多 6 个，回车添加）</label>
         <div id="tag-box" class="tag-box">
           <input id="tag-input" maxlength="20" placeholder="例如：清理、网络">
+        </div>
+        <div id="tag-quick" class="tag-quick hidden">
+          <span class="tag-quick-title">已有标签</span>
         </div>
       </div>
 
@@ -1293,6 +1614,66 @@ const TAG_MAIN_LIMIT = 10;
 
 // 图标全部来自 HanDesk 编辑器那套（assets/icons.js，与 server/editor/static/icons.js 同步）
 const TONES = ['blue', 'teal', 'violet', 'orange', 'green', 'rose'];
+// 色名 -> 色值；自定义色直接存 #rrggbb，两条路最终都归到 --tone / --tone-soft
+const TONE_HEX = {
+  blue: '#0D84FF', teal: '#0D9488', violet: '#7C5CFF',
+  orange: '#FF6900', green: '#00B578', rose: '#E5484D',
+};
+const TONE_SOFT = {
+  blue: 'var(--blue-soft)', teal: 'var(--teal-soft)', violet: 'var(--violet-soft)',
+  orange: 'var(--orange-soft)', green: 'var(--green-soft)', rose: 'var(--red-soft)',
+};
+const HEX_TONE_RE = /^#[0-9a-f]{6}$/;
+
+function hexToSoft(hex) {
+  const v = String(hex || '').replace('#', '');
+  const r = parseInt(v.slice(0, 2), 16);
+  const g = parseInt(v.slice(2, 4), 16);
+  const b = parseInt(v.slice(4, 6), 16);
+  return 'rgba(' + r + ',' + g + ',' + b + ',.1)';
+}
+
+// 色名或自定义色值 -> 实际色值，认不出来就退回蓝色
+function toneHex(tone) {
+  if (TONE_HEX[tone]) return TONE_HEX[tone];
+  return HEX_TONE_RE.test(tone || '') ? tone : TONE_HEX.blue;
+}
+
+// 卡片主图标的内联配色：预设用站内那套浅底，自定义按色值算 10% 铺底
+function toneStyle(tone) {
+  const hex = toneHex(tone);
+  const soft = TONE_SOFT[tone] || hexToSoft(hex);
+  return ' style="--tone:' + hex + ';--tone-soft:' + soft + '"';
+}
+
+// 卡片形态：键名和 HanDeck 编辑器写进 orderlist.json 的字段一致，一键导入时服务端原样落盘。
+// 手机端只有按钮卡读 require_confirm；开关和滑块不弹确认，颜色三类卡都用。
+const CARD_TYPES = ['button', 'toggle', 'slider'];
+const CARD_TYPE_LABEL = { button: '按钮', toggle: '开关', slider: '滑块' };
+
+function defaultCard() {
+  return {
+    type: 'button',
+    span: 1,
+    require_confirm: false,
+    confirm_msg: '',
+    _wait: false,
+    _hidden: true,
+    _receipt: false,
+    _exec_on: '',
+    _exec_off: '',
+    min: 0,
+    max: 100,
+    step: 1,
+    unit: '',
+    value: 50,
+  };
+}
+
+function numOr(value, fallback) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
 const TAG_META = {
   '清理': ['trash-2', 'rose'],
   '磁盘': ['hard-drive', 'violet'],
@@ -1357,6 +1738,8 @@ ICON_GROUPS.forEach((g) => {
 // 数据库有没有 icon 字段，init 时探一次；没有就退回按标签取图标
 let iconOk = false;
 let toneOk = false;
+// card 列同样后加：没有它就只能投稿普通按钮卡
+let cardOk = false;
 
 function iconLabel(name) {
   return ICON_LABEL[name] || name || '';
@@ -1366,16 +1749,18 @@ function cardIcon(c) {
   return c && c.icon && ICON_SET[c.icon] ? c.icon : '';
 }
 
-// 作者选过的图标颜色；空着就按第一个标签自动配
+// 作者选过的图标颜色；空着就按第一个标签自动配。自定义色存的是 #rrggbb
 function cardTone(c) {
-  const t = c && c.tone;
-  return TONES.indexOf(t) >= 0 ? t : '';
+  const t = String((c && c.tone) || '').trim().toLowerCase();
+  if (TONES.indexOf(t) >= 0) return t;
+  return HEX_TONE_RE.test(t) ? t : '';
 }
 
-// 编辑器复制出来的卡片写的是 accent（蓝/橙/绿/红），红色落到社区的玫红
+// 编辑器复制出来的卡片写的是 accent（蓝/橙/绿/红），红色落到社区的玫红；自定义色值原样认
 function normTone(raw) {
   const v = String(raw || '').trim().toLowerCase();
   if (!v) return '';
+  if (HEX_TONE_RE.test(v)) return v;
   const mapped = v === 'red' ? 'rose' : v;
   return TONES.indexOf(mapped) >= 0 ? mapped : '';
 }
@@ -1414,11 +1799,13 @@ const state = {
   formTags: [],
   formIcon: '',
   formTone: '',
+  formCard: defaultCard(),
   iconSearch: '',
   envTouched: false,
   osTouched: false,
   reportTarget: null,
   reportReason: '',
+  authorName: '',
 };
 
 let sb = null;
@@ -1554,8 +1941,25 @@ async function probeTone() {
   }
   if (!toneOk) {
     $('#tone-tip').classList.remove('hidden');
-    $('#tone-field').classList.add('is-off');
-    $$('#tone-field .tone-cell').forEach((b) => { b.disabled = true; });
+    // 不禁用指针：点上去给一句提示，比点了完全没反应好
+    $('#tone-picker').classList.add('is-off');
+  }
+}
+
+// card 列：老库没跑升级脚本时，整块卡片形态都不该露出来，否则填了存不进去
+async function probeCard() {
+  if (!sb) return;
+  try {
+    const { error } = await sb.from('commands').select('card').limit(1);
+    cardOk = !error;
+  } catch (e) {
+    cardOk = false;
+  }
+  if (!cardOk) {
+    $('#card-tip').classList.remove('hidden');
+    $('#card-field').classList.add('hidden');
+    $('#f-cmd-off-field').classList.add('hidden');
+    $('#slider-field').classList.add('hidden');
   }
 }
 
@@ -1617,6 +2021,7 @@ async function init() {
   applyAuthUI();
   await probeIcon();
   await probeTone();
+  await probeCard();
   loadTags();
   loadFeed();
 }
@@ -1935,7 +2340,8 @@ const BASE_FIELDS = 'id,owner_id,author_name,title,description,env,os,command_js
 // icon / tone 都是后加的列：老库还没跑升级脚本时查它会整条报错，所以探到有才带上
 const fields = () => BASE_FIELDS
   + (iconOk ? ',icon' : '')
-  + (toneOk ? ',tone' : '');
+  + (toneOk ? ',tone' : '')
+  + (cardOk ? ',card' : '');
 const PAGE_SIZES = [20, 30, 50];
 
 // 搜索词直接拼进 PostgREST 过滤器，先把会破坏语法的字符换掉
@@ -1996,6 +2402,7 @@ async function loadTags() {
   }
   renderFilters();
   if (!$('#tag-modal').classList.contains('hidden')) renderTagPicker();
+  if (!$('#modal').classList.contains('hidden')) renderTagQuick();
 }
 
 // 当前这一页里，我点过哪些
@@ -2118,12 +2525,17 @@ function cardStats(c, withDate) {
 
 function cardHead(c, withLike) {
   const meta = cardMeta(c);
-  const who = c.author_name || '匿名';
+  const who = c.author_name || '';
+  // 有名字才可点：点开是「筛选 TA」或「去 GitHub 主页」
+  const byHtml = who
+    ? '<button type="button" class="by-btn" data-act="author" data-id="' + esc(c.id) + '"'
+      + ' data-author="' + esc(who) + '" title="查看投稿人的更多命令">by ' + esc(who) + '</button>'
+    : 'by 匿名';
   return '<div class="cmd-head">'
-    + '<div class="cmd-icon tone-' + meta.tone + '">' + ic(meta.icon, 19) + '</div>'
+    + '<div class="cmd-icon"' + toneStyle(meta.tone) + '>' + ic(meta.icon, 19) + '</div>'
     + '<div class="cmd-headtext">'
     + '<h3 class="cmd-title">' + esc(c.title) + '</h3>'
-    + '<p class="cmd-by">by ' + esc(who) + '</p>'
+    + '<p class="cmd-by">' + byHtml + '</p>'
     + '</div>'
     + (withLike ? likeButton(c) : '')
     + '</div>';
@@ -2147,7 +2559,7 @@ function feedCard(c) {
     + cardStats(c, true)
     + '<div class="cmd-actions">'
     + '<button type="button" class="btn-sm" data-act="report" data-id="' + esc(c.id) + '">举报</button>'
-    + '<button type="button" class="btn-sm" data-act="copy" data-id="' + esc(c.id) + '">复制</button>'
+    + '<button type="button" class="btn-sm" data-act="copy" data-id="' + esc(c.id) + '">复制卡片</button>'
     + '<button type="button" class="btn-import" data-act="import" data-id="' + esc(c.id) + '">一键导入</button>'
     + '</div></div>'
     + '</article>';
@@ -2262,9 +2674,56 @@ function closeDetail() {
 
 // 上层弹层关掉后，底下还有详情就继续锁滚动
 function syncBodyLock() {
-  const anyOpen = ['#detail-modal', '#modal', '#report-modal', '#tag-modal', '#icon-modal']
+  const anyOpen = ['#detail-modal', '#modal', '#report-modal', '#tag-modal', '#icon-modal', '#author-modal']
     .some((s) => $(s) && !$(s).classList.contains('hidden'));
   document.body.style.overflow = anyOpen ? 'hidden' : '';
+}
+
+/* ---------- 投稿人 ---------- */
+
+function openAuthor(name) {
+  const n = String(name || '').trim();
+  if (!n) return;
+  state.authorName = n;
+  $('#author-title').textContent = n;
+  $('#author-github-url').textContent = 'github.com/' + n;
+  $('#author-modal').classList.remove('hidden');
+  syncBodyLock();
+}
+
+function closeAuthor() {
+  $('#author-modal').classList.add('hidden');
+  state.authorName = '';
+  syncBodyLock();
+}
+
+// 只看这个人的投稿：系统、环境、标签都让开，名字写进搜索框，回广场
+function filterByAuthor(name) {
+  const n = String(name || '').trim();
+  if (!n) return;
+  closeAuthor();
+  state.os = 'all';
+  state.env = 'all';
+  state.tags = [];
+  state.q = n;
+  state.page = 1;
+  state.feedLoaded = false;
+  $('#search-input').value = n;
+  syncSearchClear();
+  renderFilters();
+  if (state.tab !== 'feed') {
+    state.tab = 'feed';
+    paintTabs();
+    switchView('feed');
+  }
+  loadFeed();
+}
+
+function openAuthorGithub(name) {
+  const n = String(name || '').trim().replace(/^@/, '');
+  if (!n) return;
+  closeAuthor();
+  window.open('https://github.com/' + encodeURIComponent(n), '_blank', 'noopener');
 }
 
 function renderDetail() {
@@ -2273,6 +2732,8 @@ function renderDetail() {
 
   const mine = state.mine.some((x) => x.id === detailId);
   const meta = cardMeta(c);
+  const card = c.card && typeof c.card === 'object' && !Array.isArray(c.card) ? c.card : null;
+  const offCommand = card && card.type === 'toggle' ? String(card._exec_off || '') : '';
   const day = c.created_at ? new Date(c.created_at).toLocaleDateString('zh-CN') : '';
   const live = c.visibility === 'public';
   const blocked = state.isBanned && !live;
@@ -2289,11 +2750,14 @@ function renderDetail() {
   $('#detail-body').innerHTML =
     '<div class="modal-head">'
     + '<div class="detail-head">'
-    + '<div class="cmd-icon tone-' + meta.tone + '">' + ic(meta.icon, 19) + '</div>'
+    + '<div class="cmd-icon"' + toneStyle(meta.tone) + '>' + ic(meta.icon, 19) + '</div>'
     + '<div class="detail-headtext">'
     + '<h2 class="detail-title">' + esc(c.title) + '</h2>'
     + '<p class="detail-sub">'
-    + '<span>' + ic('briefcase', 12) + esc(c.author_name || '匿名') + '</span>'
+    + (c.author_name
+      ? '<button type="button" class="by-btn" data-act="author" data-author="' + esc(c.author_name) + '" title="查看投稿人的更多命令">'
+        + ic('briefcase', 12) + esc(c.author_name) + '</button>'
+      : '<span>' + ic('briefcase', 12) + '匿名</span>')
     + (day ? '<span>' + ic('alarm-clock', 12) + esc(day) + '</span>' : '')
     + '<span data-import-count>' + ic('download', 12) + '已导入 ' + (c.import_count || 0) + ' 次</span>'
     + (mine ? (live ? '<span>' + ic('circle-check', 12) + '已上架</span>' : '<span>' + ic('lock', 12) + '私有</span>') : '')
@@ -2302,14 +2766,22 @@ function renderDetail() {
     + '<button type="button" class="icon-btn" data-detail-close aria-label="关闭">' + ic('x', 14) + '</button>'
     + '</div>'
 
-    + '<div class="detail-tags">' + osPill(c) + envPill(c) + tagPills(c.tags, 8) + '</div>'
+    + '<div class="detail-tags">' + osPill(c) + envPill(c) + tagPills(c.tags, 8) + cardPills(c) + '</div>'
     + '<p class="detail-desc">' + esc(c.description) + '</p>'
 
     + '<div class="detail-block">'
     + '<div class="detail-block-head"><span>命令</span>'
-    + '<button type="button" class="btn-sm" data-act="copy" data-id="' + esc(c.id) + '">复制</button></div>'
+    + '<button type="button" class="btn-sm" data-act="copy-cmd" data-id="' + esc(c.id) + '">复制命令</button>'
+    + '<button type="button" class="btn-sm" data-act="copy" data-id="' + esc(c.id) + '">复制卡片</button></div>'
     + '<pre class="detail-cmd">' + esc(c.command_json) + '</pre>'
     + '</div>'
+
+    + (offCommand
+      ? '<div class="detail-block">'
+        + '<div class="detail-block-head"><span>关闭时执行</span></div>'
+        + '<pre class="detail-cmd">' + esc(offCommand) + '</pre>'
+        + '</div>'
+      : '')
 
     + '<div class="detail-block">'
     + '<div class="detail-block-head"><span>评论 <b id="detail-comment-count">' + (c.comment_count || 0) + '</b></span>'
@@ -2631,7 +3103,7 @@ async function copyText(text) {
 async function importCommand(c, btn) {
   const original = '一键导入';
   btn.disabled = true;
-  btn.textContent = '导入中…';
+  btn.textContent = '等待电脑确认…';
 
   const payload = {
     source: 'handeck-commands-hub',
@@ -2643,12 +3115,15 @@ async function importCommand(c, btn) {
     command: c.command_json,
     icon: c.icon || '',
     tone: c.tone || '',
+    card: c.card || null,
     tags: c.tags || [],
     author_name: c.author_name || '',
   };
 
+  // 服务端要弹确认窗等用户看完命令再决定，5 秒根本不够；连不上是本机端口直接
+  // 拒绝，立刻就会进 catch，不会真等满这个时间。
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 5000);
+  const timer = setTimeout(() => ctrl.abort(), 190000);
 
   try {
     const res = await fetch(CONFIG.LOCAL_IMPORT_URL, {
@@ -2660,11 +3135,13 @@ async function importCommand(c, btn) {
     clearTimeout(timer);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json().catch(() => ({}));
-    // 业务失败（系统不对、命令为空）由服务端给文案，直接弹出来；只有真的连不上才走 catch。
+    // 业务失败（系统不对、命令为空）由服务端给文案，直接弹出来；用户在电脑上点了
+    // 取消就安静恢复，只有「窗口没人管」才提一句。真连不上才走 catch。
     if (data && data.ok === false) {
       btn.disabled = false;
       btn.textContent = original;
-      toast(data.error || '导入失败');
+      if (data.timeout) toast('电脑上没确认，这次没导入');
+      else if (!data.cancelled) toast(data.error || '导入失败');
       return;
     }
 
@@ -2894,7 +3371,12 @@ function readPasted(raw) {
   }
 
   const shell = String(card._shell || card.shell || card.env || '').toLowerCase();
-  const command = stripShellPrefix(card._exec || card.command || card.datacommand || '');
+  const cardType = String(card.type || '').toLowerCase();
+  const isToggle = cardType === 'toggle';
+  const command = stripShellPrefix(
+    card._exec || (isToggle ? card._exec_on : '') || card.command || card.datacommand || ''
+  );
+  const commandOff = isToggle ? stripShellPrefix(card._exec_off || '') : '';
   const rawIcon = String(card.icon || '');
   const info = {
     ok: true,
@@ -2903,6 +3385,23 @@ function readPasted(raw) {
     icon: ICON_SET[rawIcon] ? rawIcon : '',
     tone: normTone(card.accent || card.color || card.tone),
     command,
+    // 卡片形态整段带过来，粘贴编辑器导出的 JSON 不该丢操作类型、宽度这些
+    card: normalizeCard({
+      type: card.type,
+      span: card.span,
+      require_confirm: card.require_confirm,
+      confirm_msg: card.confirm_msg,
+      _wait: card._wait,
+      _hidden: card._hidden,
+      _receipt: card._receipt,
+      _exec_on: isToggle ? command : card._exec_on,
+      _exec_off: commandOff,
+      min: card.min,
+      max: card.max,
+      step: card.step,
+      unit: card.unit,
+      value: card.value,
+    }),
     env: (shell === 'powershell' || shell === 'cmd') ? shell : (command ? guessEnv(command) : ''),
     os: ['windows', 'linux', 'mac'].indexOf(card.os) >= 0 ? card.os : (command ? guessOs(command) : ''),
     tags: Array.isArray(card.tags)
@@ -2931,13 +3430,14 @@ function fillFromPaste(raw) {
   box.value = info.command || String(raw || '').trim();
 
   if (info.env && !state.envTouched) $('#f-env').value = info.env;
-  if (info.os && !state.osTouched) $('#f-os').value = info.os;
+  if (info.os && !state.osTouched) { $('#f-os').value = info.os; paintOsTip(); }
 
   if (info.plain) {
     toast('命令原文已经放进来了');
     return true;
   }
 
+  if (info.card) applyCard(info.card);
   if (info.title) $('#f-title').value = info.title;
   if (info.description) $('#f-desc').value = info.description;
   if (info.icon) setFormIcon(info.icon);
@@ -2966,13 +3466,168 @@ async function pasteClipboard() {
   $('#f-cmd').focus();
 }
 
+/* ---------- 颜色选择器 ---------- */
+
+// 预设 + 自定义两段；宿主只监听 color-change，回填走 picker.cp1.setColor
+function initColorPicker() {
+  const root = document.querySelector('[data-color-picker]');
+  if (!root) return;
+
+  const VIBRANT = ['#0D84FF', '#00B8D9', '#10B981', '#F59E0B', '#F97316', '#EF4444'];
+  const PASTEL = ['#93C5FD', '#6EE7B7', '#A7C4A0', '#FDE68A', '#FDBA74', '#C4B5FD'];
+  const CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>';
+
+  const seg = root.querySelector('.cp1-seg');
+  const segBtns = Array.from(root.querySelectorAll('.cp1-seg-btn'));
+  const panels = Array.from(root.querySelectorAll('.cp1-panel'));
+  const dot = root.querySelector('.cp1-dot');
+  const hexInput = root.querySelector('.cp1-hex-input');
+  const hueRange = root.querySelector('.cp1-range-hue');
+  const lightRange = root.querySelector('.cp1-range-light');
+  const hueVal = root.querySelector('.cp1-hue-val');
+  const lightVal = root.querySelector('.cp1-light-val');
+  const copyBtn = root.querySelector('.cp1-copy-btn');
+  let current = '#0D84FF';
+
+  function normalize(value) {
+    let v = String(value || '').trim().toUpperCase();
+    if (/^#[0-9A-F]{3}$/.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    return /^#[0-9A-F]{6}$/.test(v) ? v : '';
+  }
+
+  function hexToHsl(hex) {
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    const d = max - min;
+    let h = 0;
+    if (d) {
+      if (max === r) h = ((g - b) / d) % 6;
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+    }
+    return { h: Math.round(h), l: Math.round(l * 100) };
+  }
+
+  function hslToHex(h, s, l) {
+    l /= 100;
+    const a = (s * Math.min(l, 1 - l)) / 100;
+    const f = (n) => {
+      const k = (n + h / 30) % 12;
+      const c = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+      return Math.round(255 * c).toString(16).padStart(2, '0');
+    };
+    return ('#' + f(0) + f(8) + f(4)).toUpperCase();
+  }
+
+  function updateLightTrack(h) {
+    lightRange.style.background = 'linear-gradient(90deg, hsl(' + h + ',95%,20%), hsl(' + h + ',95%,52%), hsl(' + h + ',95%,85%))';
+  }
+
+  // opts.silent 不派发事件（回填用）；opts.select=false 不点亮任何色块；opts.syncSliders=false 拖动时别回写滑块
+  function apply(hex, opts) {
+    const options = opts || {};
+    const next = normalize(hex);
+    if (!next) return;
+    current = next;
+    dot.style.background = next;
+    hexInput.value = next;
+    root.querySelectorAll('.cp1-swatch').forEach((el) => {
+      el.classList.toggle('active', options.select !== false && el.dataset.color === next);
+    });
+    if (options.syncSliders !== false) {
+      const hsl = hexToHsl(next);
+      hueRange.value = hsl.h;
+      lightRange.value = Math.min(Math.max(hsl.l, 20), 85);
+      hueVal.textContent = hsl.h + '°';
+      lightVal.textContent = lightRange.value + '%';
+      updateLightTrack(hsl.h);
+    }
+    if (!options.silent) {
+      root.dispatchEvent(new CustomEvent('color-change', { detail: { color: current } }));
+    }
+  }
+
+  function renderSwatches(selector, colors) {
+    const box = root.querySelector(selector);
+    box.innerHTML = colors.map((hex) => (
+      '<button type="button" class="cp1-swatch" data-color="' + hex + '"'
+      + ' style="background:' + hex + ';--swatch-color:' + hex + '"'
+      + ' aria-label="' + hex + '" title="' + hex + '">' + CHECK + '</button>'
+    )).join('');
+  }
+
+  function onSliderInput() {
+    const h = Number(hueRange.value);
+    const l = Number(lightRange.value);
+    hueVal.textContent = h + '°';
+    lightVal.textContent = l + '%';
+    updateLightTrack(h);
+    apply(hslToHex(h, 92, l), { syncSliders: false });
+  }
+
+  renderSwatches('[data-group="vibrant"]', VIBRANT);
+  renderSwatches('[data-group="pastel"]', PASTEL);
+
+  root.addEventListener('click', (e) => {
+    const swatch = e.target.closest('.cp1-swatch');
+    if (swatch) { apply(swatch.dataset.color); return; }
+
+    const segBtn = e.target.closest('.cp1-seg-btn');
+    if (segBtn) {
+      const target = segBtn.dataset.target;
+      seg.dataset.tab = target;
+      segBtns.forEach((b) => b.classList.toggle('active', b === segBtn));
+      panels.forEach((p) => p.classList.toggle('active', p.dataset.panel === target));
+      return;
+    }
+
+    if (e.target.closest('.cp1-copy-btn')) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(current).catch(() => {});
+      }
+      copyBtn.style.color = '#10B981';
+      setTimeout(() => { copyBtn.style.color = ''; }, 900);
+    }
+  });
+
+  hueRange.addEventListener('input', onSliderInput);
+  lightRange.addEventListener('input', onSliderInput);
+
+  hexInput.addEventListener('change', () => {
+    const next = normalize(hexInput.value);
+    if (next) apply(next);
+    else hexInput.value = current;
+  });
+
+  apply(current, { silent: true });
+  root.cp1 = { setColor: apply, getColor: () => current };
+}
+
 /* ---------- 图标选择 ---------- */
 
 // 预览块：图标和作者选的颜色一起画，都没选就是中性色
 function paintIconChip() {
   const chip = $('#icon-chip');
-  chip.className = 'icon-chip' + (state.formTone ? ' tone-' + state.formTone : '');
+  chip.className = 'icon-chip';
   chip.innerHTML = ic(state.formIcon || 'sparkles', 20);
+  if (state.formTone) {
+    const hex = toneHex(state.formTone);
+    chip.style.setProperty('--tone', hex);
+    chip.style.setProperty('--tone-soft', TONE_SOFT[state.formTone] || hexToSoft(hex));
+    chip.style.background = 'var(--tone-soft)';
+    chip.style.color = 'var(--tone)';
+  } else {
+    chip.style.removeProperty('--tone');
+    chip.style.removeProperty('--tone-soft');
+    chip.style.background = '';
+    chip.style.color = '';
+  }
 }
 
 function setFormIcon(name) {
@@ -2981,12 +3636,21 @@ function setFormIcon(name) {
   $('#icon-name').textContent = state.formIcon ? iconLabel(state.formIcon) : '按第一个标签自动配';
 }
 
+// 没选颜色时，颜色卡片显示「按第一个标签配出来」的那个色，和最终卡片一致
+function previewTone() {
+  if (state.formTone) return toneHex(state.formTone);
+  const first = state.formTags[0];
+  if (first) return toneHex(tagMeta(first)[1]);
+  return toneHex($('#f-env').value === 'powershell' ? 'blue' : 'green');
+}
+
 function paintToneField() {
-  $$('#tone-field .tone-cell').forEach((b) => {
-    const on = (b.dataset.tone || '') === state.formTone;
-    b.classList.toggle('is-active', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
+  const cur = state.formTone;
+  $('#tone-auto').classList.toggle('is-active', !cur);
+  const picker = $('#tone-picker');
+  if (!picker || !picker.cp1) return;
+  // 空 tone 只更新预览色，不点亮任何色块
+  picker.cp1.setColor(previewTone(), { silent: true, select: !!cur });
 }
 
 function setFormTone(tone) {
@@ -3054,20 +3718,236 @@ function renderTagBox() {
   });
 }
 
+// 已有标签栏：来自 top_tags（公开命令里用得最多的 50 个），按输入框内容过滤，已选过的不再列出
+function renderTagQuick() {
+  const box = $('#tag-quick');
+  const kw = $('#tag-input').value.trim().toLowerCase();
+  const picked = state.formTags.map((t) => String(t).toLowerCase());
+  const items = state.tagPool.filter((r) => {
+    const t = String(r.tag);
+    if (picked.indexOf(t.toLowerCase()) >= 0) return false;
+    return !kw || t.toLowerCase().indexOf(kw) >= 0;
+  });
+
+  if (items.length) {
+    box.classList.remove('hidden');
+    box.innerHTML = '<span class="tag-quick-title">已有标签</span>'
+      + items.map((r) => (
+        '<button type="button" class="tag-quick-item" data-quick-tag="' + esc(r.tag) + '">' + esc(r.tag) + '</button>'
+      )).join('');
+    return;
+  }
+  if (kw && state.tagPool.length) {
+    box.classList.remove('hidden');
+    box.innerHTML = '<span class="tag-quick-empty">没有同名标签，回车直接新建</span>';
+    return;
+  }
+  box.classList.add('hidden');
+  box.innerHTML = '';
+}
+
 function addTag(raw) {
-  const t = String(raw || '').replace(/[,，\s]+/g, ' ').trim();
-  if (!t) return 'empty';
+  const raw0 = String(raw || '').replace(/[,，\s]+/g, ' ').trim();
+  if (!raw0) return 'empty';
+  // 只差大小写就沿用站内已有写法，同一件事别造出两个标签
+  const hit = state.tagPool.find((r) => String(r.tag).toLowerCase() === raw0.toLowerCase());
+  const t = hit ? String(hit.tag) : raw0.slice(0, 20);
   if (state.formTags.length >= 6) {
     formFail('标签最多 6 个，先删一个再加');
     return 'max';
   }
   if (state.formTags.some((x) => x.toLowerCase() === t.toLowerCase())) return 'dup';
-  state.formTags.push(t.slice(0, 20));
+  state.formTags.push(t);
   renderTagBox();
+  renderTagQuick();
   return 'ok';
 }
 
+/* ---------- 卡片形态 ---------- */
+
+// 数据库里的值可能来自老版本、手改或别的客户端，进表单前一律收一遍
+function normalizeCard(raw) {
+  const c = defaultCard();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return c;
+  const type = String(raw.type || '').toLowerCase();
+  if (CARD_TYPES.indexOf(type) >= 0) c.type = type;
+  c.span = Number(raw.span) === 2 ? 2 : 1;
+  c._wait = !!raw._wait;
+  c._hidden = raw._hidden !== false;
+  c._receipt = !!raw._receipt;
+  // 手机端只有按钮卡会弹确认，开关和滑块勾了会导致卡片执行不了
+  c.require_confirm = c.type === 'button' && !!raw.require_confirm;
+  c.confirm_msg = typeof raw.confirm_msg === 'string' ? raw.confirm_msg.slice(0, 40) : '';
+  c._exec_on = typeof raw._exec_on === 'string' ? raw._exec_on : '';
+  c._exec_off = typeof raw._exec_off === 'string' ? raw._exec_off : '';
+  c.min = numOr(raw.min, 0);
+  c.max = numOr(raw.max, 100);
+  c.step = Math.max(1, numOr(raw.step, 1));
+  c.unit = typeof raw.unit === 'string' ? raw.unit.slice(0, 6) : '';
+  if (c.type === 'toggle') {
+    c.value = !!raw.value;
+  } else {
+    c.value = Math.min(Math.max(numOr(raw.value, c.min), c.min), c.max);
+  }
+  return c;
+}
+
+function paintCardOpts() {
+  const c = state.formCard;
+  $$('#seg-type .pill-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.type === c.type));
+  $$('#seg-span .pill-btn').forEach((b) => {
+    b.classList.toggle('is-active', Number(b.dataset.span) === (c.span === 2 ? 2 : 1));
+  });
+  $$('#seg-wait .pill-btn').forEach((b) => b.classList.toggle('is-active', (b.dataset.wait === '1') === !!c._wait));
+  $$('#seg-window .pill-btn').forEach((b) => {
+    b.classList.toggle('is-active', (b.dataset.window === 'normal') === (c._hidden === false));
+  });
+  $$('#seg-confirm .pill-btn').forEach((b) => {
+    b.classList.toggle('is-active', (b.dataset.confirm === '1') === !!c.require_confirm);
+  });
+  $$('#seg-receipt .pill-btn').forEach((b) => {
+    b.classList.toggle('is-active', (b.dataset.receipt === '1') === !!c._receipt);
+  });
+
+  const isToggle = c.type === 'toggle';
+  const isSlider = c.type === 'slider';
+  $('#f-cmd-label').textContent = isToggle ? '打开时执行' : '命令';
+  $('#f-cmd-off-field').classList.toggle('hidden', !isToggle);
+  $('#slider-field').classList.toggle('hidden', !isSlider);
+  $('#confirm-msg-field').classList.toggle('hidden', !c.require_confirm);
+  $('#confirm-row').classList.toggle('hidden', isToggle || isSlider);
+  $('#f-cmd-tip').textContent = isSlider ? '命令里写 {value}，拖滑块时换成当前数值' : '';
+  $('#card-hint').textContent = isToggle || isSlider
+    ? '开关和滑块在手机上不会先弹确认。'
+    : '';
+}
+
+function setCardType(type) {
+  const next = CARD_TYPES.indexOf(type) >= 0 ? type : 'button';
+  if (next === state.formCard.type) return;
+  state.formCard.type = next;
+  if (next !== 'button') {
+    state.formCard.require_confirm = false;
+    state.formCard.confirm_msg = '';
+  }
+  if (next === 'slider' && state.formCard.span !== 2) state.formCard.span = 2;
+  paintCardOpts();
+}
+
+function applyCard(raw) {
+  const c = normalizeCard(raw);
+  state.formCard = c;
+  $('#f-cmd-off').value = c._exec_off || '';
+  $('#f-min').value = c.min;
+  $('#f-max').value = c.max;
+  $('#f-step').value = c.step;
+  $('#f-unit').value = c.unit;
+  $('#f-value').value = c.value;
+  $('#f-confirm-msg').value = c.confirm_msg || '';
+  paintCardOpts();
+}
+
+// 表单里的分段按钮和输入框才是当前值，保存前现读一次
+function collectCard() {
+  const c = state.formCard;
+  if (c.type === 'toggle') {
+    c._exec_on = $('#f-cmd').value.trim();
+    c._exec_off = $('#f-cmd-off').value.trim();
+  } else if (c.type === 'slider') {
+    c.min = numOr($('#f-min').value, 0);
+    c.max = numOr($('#f-max').value, 100);
+    c.step = Math.max(1, numOr($('#f-step').value, 1));
+    c.unit = $('#f-unit').value.trim().slice(0, 6);
+    c.value = numOr($('#f-value').value, c.min);
+  } else {
+    c.confirm_msg = $('#f-confirm-msg').value.trim().slice(0, 40);
+  }
+  return c;
+}
+
+// 写进 card 列的只有卡片配置本身，不带标题、说明和图标颜色（那几项有自己的列）
+function cardPayload(c) {
+  const out = {
+    type: c.type,
+    span: c.span === 2 ? 2 : 1,
+    _wait: !!c._wait,
+    _hidden: c._hidden !== false,
+    _receipt: !!c._receipt,
+  };
+  if (c.type === 'toggle') {
+    out._exec_on = c._exec_on || '';
+    out._exec_off = c._exec_off || '';
+    out.value = false;
+  } else if (c.type === 'slider') {
+    out.min = c.min;
+    out.max = c.max;
+    out.step = c.step;
+    out.unit = c.unit || '';
+    out.value = c.value;
+  } else {
+    out.require_confirm = !!c.require_confirm;
+    if (c.require_confirm) out.confirm_msg = c.confirm_msg || '';
+  }
+  return out;
+}
+
+function cardPills(c) {
+  const card = c && c.card && typeof c.card === 'object' && !Array.isArray(c.card) ? c.card : null;
+  if (!card) return '';
+  const type = CARD_TYPES.indexOf(card.type) >= 0 ? card.type : 'button';
+  const out = ['<span class="tag">' + CARD_TYPE_LABEL[type] + '</span>'];
+  if (Number(card.span) === 2) out.push('<span class="tag">整行</span>');
+  if (card._wait) out.push('<span class="tag">等待完成</span>');
+  if (card._hidden === false) out.push('<span class="tag">显示终端窗口</span>');
+  if (type === 'button' && card.require_confirm) out.push('<span class="tag">先确认</span>');
+  if (card._receipt) out.push('<span class="tag">显示回执</span>');
+  if (type === 'slider') {
+    const unit = typeof card.unit === 'string' ? card.unit : '';
+    out.push('<span class="tag">' + numOr(card.min, 0) + '–' + numOr(card.max, 100) + esc(unit) + '</span>');
+  }
+  return out.join('');
+}
+
+// 「复制」给出的是编辑器「导入」直接认的扁平卡片 JSON，一份就够，不用再复制命令原文
+function exportCard(c) {
+  const card = normalizeCard(c.card);
+  const out = {
+    title: c.title,
+    subtitle: String(c.description || '').split('\n')[0].slice(0, 32),
+    icon: cardIcon(c) || 'circle',
+    accent: toneHex(cardTone(c) || cardMeta(c).tone),
+    type: card.type,
+    span: card.span,
+    _shell: c.env === 'powershell' ? 'powershell' : 'cmd',
+    _wait: !!card._wait,
+    _hidden: card._hidden !== false,
+    _receipt: !!card._receipt,
+  };
+  if (card.type === 'toggle') {
+    out._exec_on = card._exec_on || '';
+    out._exec_off = card._exec_off || '';
+    out.value = false;
+  } else {
+    out._exec = c.command_json;
+  }
+  if (card.type === 'slider') {
+    out.min = card.min;
+    out.max = card.max;
+    out.step = card.step;
+    out.unit = card.unit;
+    out.value = card.value;
+  }
+  if (card.type === 'button' && card.require_confirm) {
+    out.require_confirm = true;
+    out.confirm_msg = card.confirm_msg || ('确定要执行「' + c.title + '」吗？');
+  }
+  return JSON.stringify(out, null, 2);
+}
+
 /* ---------- 编辑弹层 ---------- */
+function paintOsTip() {
+  $('#os-tip').classList.toggle('hidden', $('#f-os').value === 'windows');
+}
 
 function setVisibility(v) {
   if (state.isBanned && v === 'public') {
@@ -3096,10 +3976,13 @@ function openEditor(cmd) {
   state.formTags = cmd && Array.isArray(cmd.tags) ? cmd.tags.slice(0, 6) : [];
   $('#tag-input').value = '';
   renderTagBox();
+  renderTagQuick();
   setFormIcon(cmd ? cardIcon(cmd) : '');
   setFormTone(cmd ? cardTone(cmd) : '');
+  applyCard(cmd ? cmd.card : null);
   state.envTouched = false;
   state.osTouched = false;
+  paintOsTip();
   setVisibility(cmd ? cmd.visibility : 'private');
   $('#form-error').classList.add('hidden');
   $('#modal').classList.remove('hidden');
@@ -3125,13 +4008,24 @@ async function saveCommand(ev) {
 
   const title = $('#f-title').value.trim();
   const description = $('#f-desc').value.trim();
-  const command = $('#f-cmd').value.trim();
   const os = $('#f-os').value;
   const env = $('#f-env').value;
+  const card = collectCard();
 
   if (!title) return formFail('命令标题不能空着');
   if (!description) return formFail('说明不能空着，写清楚它做什么');
-  if (!command) return formFail('命令不能空着');
+
+  // 卡片正文：开关卡存「打开时执行」，关闭那条单独进 card
+  let command = $('#f-cmd').value.trim();
+  if (card.type === 'toggle') {
+    if (!card._exec_on && !card._exec_off) return formFail('开关卡片要写清打开和关闭各自执行什么');
+    if (!command) command = card._exec_off;
+  } else if (!command) {
+    return formFail('命令不能空着');
+  }
+  if (card.type === 'slider' && card.max <= card.min) {
+    return formFail('滑块的最大值要比最小值大');
+  }
 
   const rest = $('#tag-input').value.trim();
   $('#tag-input').value = '';
@@ -3154,6 +4048,7 @@ async function saveCommand(ev) {
   };
   if (iconOk) payload.icon = state.formIcon || null;
   if (toneOk) payload.tone = state.formTone || null;
+  if (cardOk) payload.card = cardPayload(card);
 
   try {
     if (state.editingId) {
@@ -3296,7 +4191,7 @@ function bind() {
   $('#f-cmd').addEventListener('paste', () => {
     setTimeout(() => fillFromPaste($('#f-cmd').value), 30);
   });
-  $('#f-os').addEventListener('change', () => { state.osTouched = true; });
+  $('#f-os').addEventListener('change', () => { state.osTouched = true; paintOsTip(); });
   $('#f-env').addEventListener('change', () => { state.envTouched = true; });
 
   // 图标
@@ -3316,12 +4211,71 @@ function bind() {
     if (e.target === $('#icon-modal')) closeIconPicker();
   });
 
-  // 图标颜色
-  $('#tone-field').addEventListener('click', (e) => {
-    if (!toneOk) return;
-    const cell = e.target.closest('[data-tone]');
-    if (!cell) return;
-    setFormTone(cell.dataset.tone);
+  // 颜色卡片：预设、自定义滑块、手输色值都会派 color-change
+  $('#tone-picker').addEventListener('color-change', (e) => {
+    if (!toneOk) {
+      toast('数据库还没有 tone 字段，跑一遍 supabase_init.sql 才能保存颜色');
+      paintToneField();
+      return;
+    }
+    setFormTone(e.detail.color);
+  });
+
+  // 跟随标签：清掉自选色，回到按第一个标签自动配
+  $('#tone-auto').addEventListener('click', () => {
+    if (!toneOk) {
+      toast('数据库还没有 tone 字段，跑一遍 supabase_init.sql 才能保存颜色');
+      return;
+    }
+    setFormTone('');
+  });
+
+  // 卡片形态
+  $('#seg-type').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-type]');
+    if (b) setCardType(b.dataset.type);
+  });
+  $('#seg-span').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-span]');
+    if (!b) return;
+    state.formCard.span = Number(b.dataset.span) === 2 ? 2 : 1;
+    paintCardOpts();
+  });
+  $('#seg-wait').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-wait]');
+    if (!b) return;
+    state.formCard._wait = b.dataset.wait === '1';
+    paintCardOpts();
+  });
+  $('#seg-window').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-window]');
+    if (!b) return;
+    state.formCard._hidden = b.dataset.window !== 'normal';
+    paintCardOpts();
+  });
+  $('#seg-confirm').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-confirm]');
+    if (!b) return;
+    state.formCard.require_confirm = b.dataset.confirm === '1';
+    paintCardOpts();
+  });
+  $('#seg-receipt').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-receipt]');
+    if (!b) return;
+    state.formCard._receipt = b.dataset.receipt === '1';
+    paintCardOpts();
+  });
+
+  // 点投稿人：筛选或 GitHub
+  $('#author-close').addEventListener('click', closeAuthor);
+  $('#author-modal').addEventListener('click', (e) => {
+    const act = e.target.closest('[data-author-act]');
+    if (act) {
+      if (act.dataset.authorAct === 'filter') filterByAuthor(state.authorName);
+      else openAuthorGithub(state.authorName);
+      return;
+    }
+    if (e.target === $('#author-modal')) closeAuthor();
   });
 
   // 标签二级选择框
@@ -3377,6 +4331,8 @@ function bind() {
 
   $$('.vis-btn').forEach((b) => b.addEventListener('click', () => setVisibility(b.dataset.vis)));
 
+  $('#tag-input').addEventListener('input', renderTagQuick);
+
   $('#tag-input').addEventListener('keydown', (e) => {
     if (e.isComposing) return;
     if (e.key === 'Enter' || e.key === ',' || e.key === '，') {
@@ -3388,6 +4344,7 @@ function bind() {
     if (e.key === 'Backspace' && !e.target.value && state.formTags.length) {
       state.formTags.pop();
       renderTagBox();
+      renderTagQuick();
     }
   });
 
@@ -3396,14 +4353,24 @@ function bind() {
     if (del) {
       state.formTags = state.formTags.filter((t) => t !== del.dataset.tagDel);
       renderTagBox();
+      renderTagQuick();
       return;
     }
+    $('#tag-input').focus();
+  });
+
+  $('#tag-quick').addEventListener('click', (e) => {
+    const pick = e.target.closest('[data-quick-tag]');
+    if (!pick) return;
+    $('#tag-input').value = '';
+    addTag(pick.dataset.quickTag);
     $('#tag-input').focus();
   });
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     // 一次只关最上面那层
+    if (!$('#author-modal').classList.contains('hidden')) return closeAuthor();
     if (!$('#report-modal').classList.contains('hidden')) return closeReport();
     if (!$('#icon-modal').classList.contains('hidden')) return closeIconPicker();
     if (!$('#modal').classList.contains('hidden')) return closeEditor();
@@ -3516,6 +4483,11 @@ function bind() {
 
     const b = e.target.closest('[data-act]');
     if (!b) return;
+    // 投稿人按钮不依赖当前列表里还能不能找到这条命令
+    if (b.dataset.act === 'author') {
+      openAuthor(b.dataset.author);
+      return;
+    }
     const c = findCommand(b.dataset.id);
     if (!c) return;
 
@@ -3526,6 +4498,9 @@ function bind() {
         openDetail(b.dataset.id);
         break;
       case 'copy':
+        copyText(exportCard(c)).then((ok) => toast(ok ? '卡片已复制，粘到编辑器「导入」里就能用' : '复制没成功，长按代码块手动复制'));
+        break;
+      case 'copy-cmd':
         copyText(c.command_json).then((ok) => toast(ok ? '命令已复制' : '复制没成功，长按代码块手动复制'));
         break;
       case 'like':
@@ -3554,6 +4529,7 @@ function bind() {
 
 /* ---------- 走起 ---------- */
 document.addEventListener('DOMContentLoaded', () => {
+  initColorPicker();
   bind();
   init();
 });
