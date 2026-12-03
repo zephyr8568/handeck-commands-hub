@@ -1,5 +1,5 @@
 -- ============================================================
--- HanDeck 指令社区 · Supabase 初始化 / 升级脚本
+-- HanDeck 命令社区 · Supabase 初始化 / 升级脚本
 -- 用法：Supabase 控制台 → SQL Editor → 新建查询 → 整段粘贴 → Run
 -- 可重复执行：新库建表，老库自动补列、补约束、补索引
 -- ============================================================
@@ -19,6 +19,7 @@ create table if not exists public.commands (
   command_json text        not null,
   tags         text[]      not null default '{}',
   icon         text,
+  tone         text,
   visibility   text        not null default 'private',
   import_count integer     not null default 0,
   created_at   timestamptz not null default now(),
@@ -31,6 +32,8 @@ alter table public.commands add column if not exists updated_at    timestamptz n
 alter table public.commands add column if not exists import_count  integer     not null default 0;
 -- 卡片图标：就是 assets/icons.js 里的图标名，空着就按第一个标签自动配
 alter table public.commands add column if not exists icon         text;
+-- 图标颜色：blue / teal / violet / orange / green / rose，空着同样按第一个标签自动配
+alter table public.commands add column if not exists tone         text;
 
 
 -- ---------- 2. 约束 ----------
@@ -70,6 +73,10 @@ alter table public.commands add constraint commands_import_count_chk
 alter table public.commands drop constraint if exists commands_icon_chk;
 alter table public.commands add constraint commands_icon_chk
   check (icon is null or char_length(icon) between 1 and 40);
+
+alter table public.commands drop constraint if exists commands_tone_chk;
+alter table public.commands add constraint commands_tone_chk
+  check (tone is null or tone in ('blue', 'teal', 'violet', 'orange', 'green', 'rose'));
 
 
 -- ---------- 3. 索引 ----------
@@ -201,7 +208,7 @@ on conflict do nothing;
 
 
 -- ---------- 黑名单 ----------
--- 被拉黑的人还能登录、还能存私有指令，就是上架不了；管理员不在限制范围内
+-- 被拉黑的人还能登录、还能存私有命令，就是上架不了；管理员不在限制范围内
 create table if not exists public.bans (
   id          uuid        primary key default gen_random_uuid(),
   github_name text        not null,
@@ -337,7 +344,7 @@ grant select on public.admins to authenticated;
 grant insert, update, delete on public.admins to authenticated;
 
 
--- 管理员对指令的额外权限：能看全部、能下架、能删除
+-- 管理员对命令的额外权限：能看全部、能下架、能删除
 drop policy if exists "commands_admin_select" on public.commands;
 create policy "commands_admin_select"
   on public.commands for select to authenticated
@@ -370,7 +377,7 @@ create policy "bans_admin_delete"
 grant select, delete on public.bans to authenticated;
 
 
--- 建改自己的指令（第 6 节让位到这里，因为要用 is_banned）：
+-- 建改自己的命令（第 6 节让位到这里，因为要用 is_banned）：
 -- 被拉黑的人照样能存私有，但 visibility = 'public' 这一笔会被拒
 drop policy if exists "commands_insert_own" on public.commands;
 create policy "commands_insert_own"
@@ -385,7 +392,7 @@ create policy "commands_update_own"
 
 
 -- ---------- 8. 导入计数 ----------
--- 前端「一键导入」成功后调一次，只给公开指令 +1；不开 update 权限，走函数
+-- 前端「一键导入」成功后调一次，只给公开命令 +1；不开 update 权限，走函数
 create or replace function public.increment_import(cmd_id uuid)
 returns integer
 language sql
@@ -544,10 +551,10 @@ begin
     from public.commands c where c.id = p_command_id;
 
   if v_visible is null then
-    raise exception '这条指令不在了';
+    raise exception '这条命令不在了';
   end if;
   if not v_visible then
-    raise exception '私有指令不能点赞';
+    raise exception '私有命令不能点赞';
   end if;
 
   delete from public.likes
@@ -608,7 +615,7 @@ grant select, insert, delete on public.comments to authenticated;
 
 
 -- ---------- 10. 字段注释 ----------
-comment on table  public.commands              is '指令社区：用户投稿的命令文本';
+comment on table  public.commands              is '命令社区：用户投稿的命令文本';
 comment on column public.commands.owner_id     is '投稿人，等于提交时登录用户的 auth.uid()';
 comment on column public.commands.author_name  is '投稿人的 GitHub 用户名';
 comment on column public.commands.env          is '执行环境：cmd / powershell';
@@ -616,6 +623,7 @@ comment on column public.commands.os           is '系统分类：windows / linu
 comment on column public.commands.command_json is '导入命令 / JSON 文本';
 comment on column public.commands.tags         is '自定义标签，最多 6 个';
 comment on column public.commands.icon         is '卡片图标，取 assets/icons.js 里的图标名；空着按第一个标签自动配';
+comment on column public.commands.tone         is '图标颜色：blue / teal / violet / orange / green / rose；空着按第一个标签自动配';
 comment on column public.commands.visibility   is 'public 公开在广场，private 只有作者自己看得见';
 comment on column public.commands.import_count is '被「一键导入」成功的次数，热门排序按它排';
 comment on column public.commands.like_count   is '被点赞的次数，由 likes 的触发器维护';
@@ -634,8 +642,8 @@ comment on column public.reports.reason        is 'harm 有危害 / useless 无�
 comment on column public.reports.note          is '举报人补的备注，最长 500';
 comment on column public.reports.status        is 'open 待处理 / done 已处理 / dismissed 忽略';
 
-comment on table  public.likes                 is '点赞：一个用户对一条指令只有一条，点/取消走 toggle_like()';
-comment on table  public.comments              is '指令评论，登录后才能写，本人或管理员能删';
+comment on table  public.likes                 is '点赞：一个用户对一条命令只有一条，点/取消走 toggle_like()';
+comment on table  public.comments              is '命令评论，登录后才能写，本人或管理员能删';
 comment on column public.comments.author_name  is '评论时的 GitHub 用户名，写死一份方便列表直接显示';
 
 
@@ -664,17 +672,17 @@ comment on column public.comments.author_name  is '评论时的 GitHub 用户名
 --   select title, like_count, comment_count from public.commands
 --    where visibility = 'public' order by like_count desc limit 20;
 --
--- 某条指令的评论：
+-- 某条命令的评论：
 --   select author_name, content, created_at from public.comments
---    where command_id = '指令uuid' order by created_at;
+--    where command_id = '命令uuid' order by created_at;
 --
 -- 计数被人手动改歪了，重算一遍：
 --   update public.commands c set
 --     like_count    = (select count(*) from public.likes    where command_id = c.id),
 --     comment_count = (select count(*) from public.comments where command_id = c.id);
 --
--- 某个指令的计数被刷了，清零：
---   update public.commands set import_count = 0 where id = '指令uuid';
+-- 某个命令的计数被刷了，清零：
+--   update public.commands set import_count = 0 where id = '命令uuid';
 --
 -- 清掉空标签（前端已过滤，兜底用）：
 --   update public.commands set tags = array_remove(tags, '') where '' = any(tags);

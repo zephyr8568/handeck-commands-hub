@@ -1,5 +1,5 @@
 /* 演示用的假后端：只在 index.html?demo=1 时加载，正式站不会走到这里。
-   20 条模拟指令 + likes / comments 两张内存表，分页 / 筛选 / 搜索 / 排序 / 标签池 / 点赞 / 评论全在内存里算，
+   20 条模拟命令 + likes / comments 两张内存表，分页 / 筛选 / 搜索 / 排序 / 标签池 / 点赞 / 评论全在内存里算，
    行为对齐 Supabase + PostgREST（前端从 demo 换回真后端不用改代码）。 */
 (function () {
   const DAY = 86400000;
@@ -40,6 +40,8 @@
     command_json: r[4],
     tags: r[5],
     visibility: 'public',
+    // 前几条模拟作者选过图标颜色，其余留空走按标签自动配
+    tone: ['rose', 'blue', '', 'violet', 'teal', 'orange'][i] || null,
     import_count: r[6],
     like_count: 0,
     comment_count: 0,
@@ -53,12 +55,12 @@
     return 'demo-' + kind + '-' + idSeq;
   }
 
-  // 每条指令目标点赞数（3~48，越热门越高）。线上 like_count 就是 count(* from likes)，
+  // 每条命令目标点赞数（3~48，越热门越高）。线上 like_count 就是 count(* from likes)，
   // demo 里只落几条看得见的 likes 行，剩下的差值记在 likeBase 里，增删后用「基数 + 实际行数」重算，
   // 这样数字像真的，toggle_like / insert / delete 的增减依旧精确。
   const LIKE_TARGET = [46, 31, 24, 18, 39, 12, 21, 28, 35, 48, 9, 7, 16, 4, 42, 11, 5, 13, 26, 3];
 
-  // command_id -> 点过赞的假用户；同一条指令内 uid 不重复（对齐线上 unique(command_id,user_id)）
+  // command_id -> 点过赞的假用户；同一条命令内 uid 不重复（对齐线上 unique(command_id,user_id)）
   const SEED_LIKES = {
     'demo-1': ['demo-user-a', 'demo-user-b', 'demo-user-c', 'demo-user-d'],
     'demo-2': ['demo-user-a', 'demo-user-c'],
@@ -190,7 +192,7 @@
           if (!item || typeof item !== 'object') return;
           const row = Object.assign({}, item);
           if (table === 'likes') {
-            // 对齐 unique(command_id, user_id)：同一条指令同一个用户只留一条
+            // 对齐 unique(command_id, user_id)：同一条命令同一个用户只留一条
             const dup = likes.some((l) => l.command_id === row.command_id && l.user_id === row.user_id);
             if (dup) return;
             if (!row.id) row.id = nextId('like');
@@ -326,9 +328,9 @@
   // 演示模式没有 auth.uid()，当前用户固定是 DEMO_UID
   function toggleLike(commandId) {
     const row = findCommand(commandId);
-    if (!row) return Promise.resolve({ data: null, error: new Error('这条指令不在了') });
+    if (!row) return Promise.resolve({ data: null, error: new Error('这条命令不在了') });
     if (row.visibility !== 'public') {
-      return Promise.resolve({ data: null, error: new Error('私有指令不能点赞') });
+      return Promise.resolve({ data: null, error: new Error('私有命令不能点赞') });
     }
     const idx = likes.findIndex((l) => l.command_id === commandId && l.user_id === DEMO_UID);
     let liked;
