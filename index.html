@@ -674,11 +674,38 @@ img { display: block; }
 .pill-btn:disabled { opacity: .45; cursor: default; }
 .pill-btn.is-danger { border-color: #F5D2D2; background: var(--red-soft); color: var(--red); }
 
-/* ---------- 卡片形态 ---------- */
-.card-opts { display: flex; flex-direction: column; gap: 9px; }
-.card-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.card-opt > span { font-size: 12px; color: var(--text-mute); }
-.card-opt .pill-btn { height: 30px; padding: 0 11px; font-size: 12px; }
+/* ---------- 卡片类型 ---------- */
+/* 两列网格，每组是一条浅灰轨道、选中项白底：和输入框同一套语言，不用蓝块压满 */
+.card-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 14px; }
+.card-opt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.card-opt > span { font-size: 11.5px; color: var(--text-mute); }
+.card-opt .pill-group {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.card-opt .pill-btn {
+  height: 30px; padding: 0 6px;
+  border: 0; border-radius: 8px;
+  background: transparent;
+  font-size: 12px; font-weight: 600;
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+.card-opt .pill-btn:hover { color: var(--text); background: transparent; }
+.card-opt .pill-btn.is-active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .1);
+}
+/* 确认文案单独占整行 */
+.card-opts > .field { grid-column: 1 / -1; }
+@media (max-width: 520px) { .card-opts { grid-template-columns: 1fr; } }
 .card-hint { margin: 0; font-size: 11.5px; color: var(--text-mute); }
 .slider-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .slider-grid .field > label { font-size: 11.5px; }
@@ -839,23 +866,72 @@ img { display: block; }
 }
 .icon-chip svg { width: 20px; height: 20px; }
 
+/* 颜色触发器：收起时只占一行，点开才出浮层 */
+.color-dropdown { position: relative; width: 100%; }
+.color-trigger {
+  display: flex; align-items: center; gap: 9px;
+  width: 100%; height: 40px; padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  cursor: pointer;
+  list-style: none;
+  box-sizing: border-box;
+}
+.color-trigger::-webkit-details-marker { display: none; }
+.color-preview {
+  width: 22px; height: 22px;
+  border-radius: 7px;
+  flex: none;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
+}
+.color-hex-label {
+  flex: 1; min-width: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--text-sub);
+}
+.color-change { flex: none; font-size: 12px; font-weight: 600; color: var(--blue); }
+.color-dropdown[open] .color-trigger {
+  background: var(--surface);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(13, 132, 255, .12);
+}
+.color-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  width: max-content;
+  min-width: 100%;
+  max-width: 320px;
+}
+.color-popover .cp1-card {
+  max-width: none;
+  width: 100%;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, .14), 0 2px 6px rgba(15, 23, 42, .08);
+}
+
 /* 颜色选择器：预设色板 + 自定义（色相 / 亮度）两段，底部显示当前色值 */
 .cp1-card {
   width: 100%;
-  padding: 16px;
-  border-radius: 18px;
+  max-width: 360px;
+  padding: 12px;
+  border-radius: 16px;
   border: 1px solid #F1F3F6;
   background: #FAFBFD;
   color: #111827;
   box-sizing: border-box;
 }
 .cp1-card * { box-sizing: border-box; }
-.cp1-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.cp1-title { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+.cp1-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.cp1-title { font-size: 12.5px; font-weight: 600; letter-spacing: -.01em; }
 .cp1-seg {
   position: relative;
   display: grid; grid-template-columns: 1fr 1fr;
-  width: 124px; padding: 3px;
+  width: 112px; padding: 3px;
   border-radius: 999px;
   background: #F1F3F6;
 }
@@ -884,13 +960,14 @@ img { display: block; }
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
-.cp1-group { margin-bottom: 14px; }
-.cp1-group:last-of-type { margin-bottom: 10px; }
-.cp1-group-label { margin-bottom: 9px; font-size: 12px; font-weight: 500; color: #8C95A4; }
-.cp1-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.cp1-group { margin-bottom: 10px; }
+.cp1-group:last-of-type { margin-bottom: 8px; }
+.cp1-group-label { margin-bottom: 6px; font-size: 11px; font-weight: 500; color: #8C95A4; }
+/* 八列铺满：色块按列宽自适应，不会在右边留一大片空 */
+.cp1-swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
 .cp1-swatch {
   position: relative;
-  width: 36px; height: 36px;
+  width: 100%; height: auto; aspect-ratio: 1;
   padding: 0; border: 0; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   cursor: pointer;
@@ -908,11 +985,11 @@ img { display: block; }
 .cp1-swatch.active svg { opacity: 1; transform: scale(1); }
 /* 跟随标签：社区专用，选中表示交回按第一个标签自动配 */
 .cp1-auto {
-  height: 30px; padding: 0 12px;
+  height: 28px; padding: 0 11px;
   border-radius: 999px;
   border: 1px solid #E5E7EB;
   background: #fff;
-  font-size: 12px; font-weight: 600;
+  font-size: 11.5px; font-weight: 600;
   color: #6B7280;
 }
 .cp1-auto.is-active { background: #111827; border-color: #111827; color: #fff; }
@@ -946,7 +1023,7 @@ img { display: block; }
 }
 .cp1-footer {
   display: flex; align-items: center; justify-content: space-between;
-  margin-top: 14px; padding-top: 12px;
+  margin-top: 10px; padding-top: 10px;
   border-top: 1px solid #F1F3F6;
 }
 .cp1-hex-wrap { display: flex; align-items: center; gap: 10px; }
@@ -957,19 +1034,19 @@ img { display: block; }
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
 }
 .cp1-hex-input {
-  width: 84px; padding: 2px 4px;
+  width: 76px; padding: 2px 4px;
   border: 0; border-radius: 6px;
   background: transparent;
   font-family: var(--mono);
-  font-size: 14px; font-weight: 500;
+  font-size: 13px; font-weight: 500;
   color: #1F2937;
   outline: none;
   text-transform: uppercase;
 }
 .cp1-hex-input:focus { background: #F3F4F6; }
 .cp1-copy-btn {
-  width: 30px; height: 30px;
-  border: 0; border-radius: 9px;
+  width: 28px; height: 28px;
+  border: 0; border-radius: 8px;
   background: #F4F5F7;
   color: #4B5563;
   display: inline-flex; align-items: center; justify-content: center;
@@ -1315,6 +1392,61 @@ img { display: block; }
         <textarea id="f-desc" class="textarea" rows="3" maxlength="600" placeholder="说清楚它做什么、会改什么"></textarea>
       </div>
 
+      <div class="field" id="card-field">
+        <span style="font-size:12px; color:var(--text-mute)">卡片类型</span>
+        <div class="card-opts">
+          <div class="card-opt">
+            <span>操作类型</span>
+            <div class="pill-group" id="seg-type">
+              <button type="button" class="pill-btn" data-type="button">按钮</button>
+              <button type="button" class="pill-btn" data-type="toggle">开关</button>
+              <button type="button" class="pill-btn" data-type="slider">滑块</button>
+            </div>
+          </div>
+          <div class="card-opt">
+            <span>宽度</span>
+            <div class="pill-group" id="seg-span">
+              <button type="button" class="pill-btn" data-span="1">半宽</button>
+              <button type="button" class="pill-btn" data-span="2">整行</button>
+            </div>
+          </div>
+          <div class="card-opt">
+            <span>运行方式</span>
+            <div class="pill-group" id="seg-wait">
+              <button type="button" class="pill-btn" data-wait="0">启动即走</button>
+              <button type="button" class="pill-btn" data-wait="1">等待完成</button>
+            </div>
+          </div>
+          <div class="card-opt">
+            <span>终端窗口</span>
+            <div class="pill-group" id="seg-window">
+              <button type="button" class="pill-btn" data-window="hidden">隐藏</button>
+              <button type="button" class="pill-btn" data-window="normal">显示</button>
+            </div>
+          </div>
+          <div class="card-opt" id="confirm-row">
+            <span>安全确认</span>
+            <div class="pill-group" id="seg-confirm">
+              <button type="button" class="pill-btn" data-confirm="0">直接执行</button>
+              <button type="button" class="pill-btn" data-confirm="1">先确认</button>
+            </div>
+          </div>
+          <div class="card-opt">
+            <span>显示回执</span>
+            <div class="pill-group" id="seg-receipt">
+              <button type="button" class="pill-btn" data-receipt="0">不显示</button>
+              <button type="button" class="pill-btn" data-receipt="1">显示输出</button>
+            </div>
+          </div>
+          <div class="field hidden" id="confirm-msg-field">
+            <label for="f-confirm-msg">确认文案</label>
+            <input id="f-confirm-msg" class="input" maxlength="40" placeholder="确定要关机吗？请先保存文档">
+          </div>
+        </div>
+        <p class="card-hint" id="card-hint"></p>
+      </div>
+      <p id="card-tip" class="form-tip hidden">站点的数据库还没升级，跑一遍 supabase_init.sql 就能设置这些</p>
+
       <div class="field">
         <label for="f-cmd" id="f-cmd-label">命令</label>
         <textarea id="f-cmd" class="textarea" rows="6" spellcheck="false"
@@ -1356,61 +1488,6 @@ img { display: block; }
         </div>
       </div>
 
-      <div class="field" id="card-field">
-        <span style="font-size:12px; color:var(--text-mute)">手机上的样子</span>
-        <div class="card-opts">
-          <div class="card-opt">
-            <span>操作类型</span>
-            <div class="pill-group" id="seg-type">
-              <button type="button" class="pill-btn" data-type="button">按钮</button>
-              <button type="button" class="pill-btn" data-type="toggle">开关</button>
-              <button type="button" class="pill-btn" data-type="slider">滑块</button>
-            </div>
-          </div>
-          <div class="card-opt">
-            <span>宽度</span>
-            <div class="pill-group" id="seg-span">
-              <button type="button" class="pill-btn" data-span="1">半宽</button>
-              <button type="button" class="pill-btn" data-span="2">整行</button>
-            </div>
-          </div>
-          <div class="card-opt">
-            <span>运行方式</span>
-            <div class="pill-group" id="seg-wait">
-              <button type="button" class="pill-btn" data-wait="0">启动即走</button>
-              <button type="button" class="pill-btn" data-wait="1">等待完成</button>
-            </div>
-          </div>
-          <div class="card-opt">
-            <span>终端窗口</span>
-            <div class="pill-group" id="seg-window">
-              <button type="button" class="pill-btn" data-window="hidden">隐藏</button>
-              <button type="button" class="pill-btn" data-window="normal">显示</button>
-            </div>
-          </div>
-          <div class="card-opt" id="confirm-row">
-            <span>安全确认</span>
-            <div class="pill-group" id="seg-confirm">
-              <button type="button" class="pill-btn" data-confirm="0">直接执行</button>
-              <button type="button" class="pill-btn" data-confirm="1">先确认</button>
-            </div>
-          </div>
-          <div class="field hidden" id="confirm-msg-field">
-            <label for="f-confirm-msg">确认文案</label>
-            <input id="f-confirm-msg" class="input" maxlength="40" placeholder="确定要关机吗？请先保存文档">
-          </div>
-          <div class="card-opt">
-            <span>显示回执</span>
-            <div class="pill-group" id="seg-receipt">
-              <button type="button" class="pill-btn" data-receipt="0">不显示</button>
-              <button type="button" class="pill-btn" data-receipt="1">显示输出</button>
-            </div>
-          </div>
-        </div>
-        <p class="card-hint" id="card-hint"></p>
-      </div>
-      <p id="card-tip" class="form-tip hidden">站点的数据库还没升级，跑一遍 supabase_init.sql 就能设置这些</p>
-
       <div class="field">
         <span style="font-size:12px; color:var(--text-mute)">图标</span>
         <div class="icon-field">
@@ -1418,52 +1495,61 @@ img { display: block; }
           <span id="icon-name" class="icon-name">按第一个标签自动配</span>
           <button type="button" id="icon-pick-btn" class="io-btn">选择图标</button>
         </div>
-        <div class="cp1-card" id="tone-picker" data-color-picker>
-          <div class="cp1-header">
-            <span class="cp1-title">颜色</span>
-            <div class="cp1-seg" data-tab="preset">
-              <div class="cp1-seg-indicator"></div>
-              <button type="button" class="cp1-seg-btn active" data-target="preset">预设</button>
-              <button type="button" class="cp1-seg-btn" data-target="custom">自定义</button>
-            </div>
-          </div>
+        <details class="color-dropdown" id="tone-dropdown">
+          <summary class="color-trigger">
+            <span class="color-preview" id="tone-preview"></span>
+            <span class="color-hex-label" id="tone-label">#0D84FF</span>
+            <span class="color-change">换一个</span>
+          </summary>
+          <div class="color-popover">
+            <div class="cp1-card" id="tone-picker" data-color-picker>
+              <div class="cp1-header">
+                <span class="cp1-title">颜色</span>
+                <div class="cp1-seg" data-tab="preset">
+                  <div class="cp1-seg-indicator"></div>
+                  <button type="button" class="cp1-seg-btn active" data-target="preset">预设</button>
+                  <button type="button" class="cp1-seg-btn" data-target="custom">自定义</button>
+                </div>
+              </div>
 
-          <div class="cp1-panel active" data-panel="preset">
-            <div class="cp1-group">
-              <div class="cp1-group-label">活力</div>
-              <div class="cp1-swatches" data-group="vibrant"></div>
-            </div>
-            <div class="cp1-group">
-              <div class="cp1-group-label">柔和</div>
-              <div class="cp1-swatches" data-group="pastel"></div>
-            </div>
-            <button type="button" class="cp1-auto" id="tone-auto">跟随标签</button>
-          </div>
+              <div class="cp1-panel active" data-panel="preset">
+                <div class="cp1-group">
+                  <div class="cp1-group-label">活力</div>
+                  <div class="cp1-swatches" data-group="vibrant"></div>
+                </div>
+                <div class="cp1-group">
+                  <div class="cp1-group-label">柔和</div>
+                  <div class="cp1-swatches" data-group="pastel"></div>
+                </div>
+                <button type="button" class="cp1-auto" id="tone-auto">跟随标签</button>
+              </div>
 
-          <div class="cp1-panel" data-panel="custom">
-            <div class="cp1-slider-row">
-              <div class="cp1-slider-head"><span>色相</span><span class="cp1-hue-val">211°</span></div>
-              <input type="range" class="cp1-range cp1-range-hue" min="0" max="360" value="211" aria-label="色相">
-            </div>
-            <div class="cp1-slider-row">
-              <div class="cp1-slider-head"><span>亮度</span><span class="cp1-light-val">53%</span></div>
-              <input type="range" class="cp1-range cp1-range-light" min="20" max="85" value="53" aria-label="亮度">
-            </div>
-          </div>
+              <div class="cp1-panel" data-panel="custom">
+                <div class="cp1-slider-row">
+                  <div class="cp1-slider-head"><span>色相</span><span class="cp1-hue-val">211°</span></div>
+                  <input type="range" class="cp1-range cp1-range-hue" min="0" max="360" value="211" aria-label="色相">
+                </div>
+                <div class="cp1-slider-row">
+                  <div class="cp1-slider-head"><span>亮度</span><span class="cp1-light-val">53%</span></div>
+                  <input type="range" class="cp1-range cp1-range-light" min="20" max="85" value="53" aria-label="亮度">
+                </div>
+              </div>
 
-          <div class="cp1-footer">
-            <div class="cp1-hex-wrap">
-              <span class="cp1-dot"></span>
-              <input type="text" class="cp1-hex-input" value="#0D84FF" maxlength="7" aria-label="HEX 颜色值" spellcheck="false">
+              <div class="cp1-footer">
+                <div class="cp1-hex-wrap">
+                  <span class="cp1-dot"></span>
+                  <input type="text" class="cp1-hex-input" value="#0D84FF" maxlength="7" aria-label="HEX 颜色值" spellcheck="false">
+                </div>
+                <button type="button" class="cp1-copy-btn" title="复制色值" aria-label="复制色值">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
+              </div>
             </div>
-            <button type="button" class="cp1-copy-btn" title="复制色值" aria-label="复制色值">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-            </button>
           </div>
-        </div>
+        </details>
         <p id="icon-tip" class="form-tip hidden">数据库还没有 icon 字段，先跑一遍 supabase_init.sql 再来选图标</p>
         <p id="tone-tip" class="form-tip hidden">数据库还没有 tone 字段，跑一遍 supabase_init.sql 就能选颜色</p>
       </div>
@@ -3473,8 +3559,8 @@ function initColorPicker() {
   const root = document.querySelector('[data-color-picker]');
   if (!root) return;
 
-  const VIBRANT = ['#0D84FF', '#00B8D9', '#10B981', '#F59E0B', '#F97316', '#EF4444'];
-  const PASTEL = ['#93C5FD', '#6EE7B7', '#A7C4A0', '#FDE68A', '#FDBA74', '#C4B5FD'];
+  const VIBRANT = ['#0D84FF', '#00B8D9', '#10B981', '#F59E0B', '#F97316', '#EF4444', '#FF2D55', '#AF52DE'];
+  const PASTEL = ['#93C5FD', '#6EE7B7', '#A7C4A0', '#FDE68A', '#FDBA74', '#FBCFE8', '#C4B5FD', '#A5B4FC'];
   const CHECK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>';
 
   const seg = root.querySelector('.cp1-seg');
@@ -3488,6 +3574,20 @@ function initColorPicker() {
   const lightVal = root.querySelector('.cp1-light-val');
   const copyBtn = root.querySelector('.cp1-copy-btn');
   let current = '#0D84FF';
+
+  // 触发器：收起时只显示当前色块和 HEX，点开才是浮层
+  const wrap = root.closest('details');
+  const triggerPreview = wrap ? wrap.querySelector('.color-preview') : null;
+  const triggerLabel = wrap ? wrap.querySelector('.color-hex-label') : null;
+
+  function paintTrigger() {
+    if (triggerPreview) triggerPreview.style.background = current;
+    if (triggerLabel) triggerLabel.textContent = current;
+  }
+
+  function closePopover() {
+    if (wrap) wrap.open = false;
+  }
 
   function normalize(value) {
     let v = String(value || '').trim().toUpperCase();
@@ -3537,6 +3637,7 @@ function initColorPicker() {
     current = next;
     dot.style.background = next;
     hexInput.value = next;
+    paintTrigger();
     root.querySelectorAll('.cp1-swatch').forEach((el) => {
       el.classList.toggle('active', options.select !== false && el.dataset.color === next);
     });
@@ -3576,7 +3677,11 @@ function initColorPicker() {
 
   root.addEventListener('click', (e) => {
     const swatch = e.target.closest('.cp1-swatch');
-    if (swatch) { apply(swatch.dataset.color); return; }
+    if (swatch) {
+      apply(swatch.dataset.color);
+      closePopover();      // 选完就走，别让浮层挡着表单
+      return;
+    }
 
     const segBtn = e.target.closest('.cp1-seg-btn');
     if (segBtn) {
@@ -3601,12 +3706,59 @@ function initColorPicker() {
 
   hexInput.addEventListener('change', () => {
     const next = normalize(hexInput.value);
-    if (next) apply(next);
-    else hexInput.value = current;
+    if (next) {
+      apply(next);
+      closePopover();
+    } else {
+      hexInput.value = current;
+    }
   });
 
+  // 点浮层外面、按 Esc 都收起
+  document.addEventListener('click', (e) => {
+    if (wrap && wrap.open && !wrap.contains(e.target)) wrap.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && wrap && wrap.open) wrap.open = false;
+  });
+
+  // 浮层用 fixed 定位：弹层本身是滚动容器，absolute 会被裁掉半截
+  function placePopover() {
+    if (!wrap || !wrap.open) return;
+    const trigger = wrap.querySelector('.color-trigger');
+    const pop = wrap.querySelector('.color-popover');
+    if (!trigger || !pop) return;
+    const rect = trigger.getBoundingClientRect();
+    const width = Math.min(320, window.innerWidth - 16);
+    // 用实际高度判断放不放得下，估计值会把能向下展开的挤到上方
+    const height = pop.offsetHeight || 300;
+    let top = rect.bottom + 8;
+    if (top + height > window.innerHeight - 8) {
+      top = Math.max(8, rect.top - height - 8);
+    }
+    pop.style.position = 'fixed';
+    pop.style.width = width + 'px';
+    pop.style.minWidth = width + 'px';
+    pop.style.maxWidth = width + 'px';
+    // 右对齐触发器：触发器比浮层宽时，浮层贴着右边不飘
+    pop.style.left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)) + 'px';
+    pop.style.top = top + 'px';
+  }
+
+  if (wrap) {
+    wrap.addEventListener('toggle', () => {
+      if (wrap.open) placePopover();
+    });
+    window.addEventListener('scroll', () => {
+      if (wrap.open) wrap.open = false;
+    }, true);
+    window.addEventListener('resize', () => {
+      if (wrap.open) wrap.open = false;
+    });
+  }
+
   apply(current, { silent: true });
-  root.cp1 = { setColor: apply, getColor: () => current };
+  root.cp1 = { setColor: apply };
 }
 
 /* ---------- 图标选择 ---------- */
@@ -4228,6 +4380,7 @@ function bind() {
       return;
     }
     setFormTone('');
+    $('#tone-dropdown').open = false;
   });
 
   // 卡片形态
